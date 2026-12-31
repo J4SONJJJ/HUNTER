@@ -357,7 +357,7 @@
         <img src="./icon-192.png" alt="icon" onerror="this.style.display='none'" />
         <div>
           <div class="brand-title">獵魔村物語｜配裝模擬器</div>
-          <div class="brand-sub" id="pwaStatusText">離線 PWA 版 v1.4 • 獨立乘區零誤差校準</div>
+          <div class="brand-sub" id="pwaStatusText">離線 PWA 版 v1.6 • 四主力全校準版</div>
         </div>
       </div>
       <div class="header-actions">
@@ -394,13 +394,14 @@
           <span class="sec-sub">可直接改詞條試算</span>
         </div>
         <div class="preset-scroll">
-          <button class="btn btn-gold btn-sm" onclick="loadPreset('balain_real')">🛡️ 巴萊因 (實機8件)</button>
+          <button class="btn btn-gold btn-sm" onclick="loadPreset('balain_real')">🛡️ 巴萊因 (實機)</button>
+          <button class="btn btn-gold btn-sm" onclick="loadPreset('est_real')">🔨 艾斯特 (實機)</button>
+          <button class="btn btn-gold btn-sm" onclick="loadPreset('krinas_real')">🔮 克利納斯 (實機)</button>
+          <button class="btn btn-gold btn-sm" onclick="loadPreset('fiona_real')">🏹 皮奧娜 (實機)</button>
           <button class="btn btn-emerald btn-sm" onclick="loadPreset('balain_runes')">💎 巴萊因 (空符文全攻速)</button>
           <button class="btn btn-blue btn-sm" onclick="loadPreset('balain_reroll')">🔥 巴萊因 (洗廢詞條改造)</button>
           <button class="btn btn-sm" onclick="loadPreset('dl_bis')">👑 畢業黑暗領主</button>
-          <button class="btn btn-sm" onclick="loadPreset('inquisitor')">🔨 審判官 (艾斯特向)</button>
-          <button class="btn btn-sm" onclick="loadPreset('conjurer')">🔮 魔咒師 (克利納斯向)</button>
-          <button class="btn btn-sm" onclick="loadPreset('archer')">🏹 鳳凰特弓 (皮奧娜向)</button>
+          <button class="btn btn-sm" onclick="loadPreset('inquisitor')">⚡ 審判官 (畢業目標)</button>
         </div>
       </div>
 
@@ -459,15 +460,18 @@
             <div class="field">
               <label>個性 (影響攻速/減傷/閃避/致命)</label>
               <select id="c_personality" onchange="onCharChange()">
-                <option value="heroic">英雄心態 (攻速+7% 移速+7%)</option>
+                <option value="heroic">英雄心態 (攻速+7% 攻擊+7% 移速+7%)</option>
+                <option value="strong">大力 (攻擊力+10%)</option>
                 <option value="indestructible">金剛不壞 (承傷-10%)</option>
                 <option value="swift">快手 (攻速+10%)</option>
-                <option value="agile">靈敏 (閃避+3%)</option>
+                <option value="agile">火箭 / 靈敏 (閃避+3%)</option>
                 <option value="wise">睿智 (致命+3%)</option>
-                <option value="cheater">老千 (攻擊+10%)</option>
+                <option value="cheater">老千 (強化成功率+5% • 無面板攻擊)</option>
+                <option value="neutral">中性 / 無面板戰鬥加成 (陰險/路人甲/富有/倔強等)</option>
+                <option value="fragile">虛弱 (攻擊力-10%)</option>
+                <option value="sluggish">遲鈍-攻速 (攻速-10%)</option>
+                <option value="dull">遲鈍-致命 (致命-3%)</option>
                 <option value="slowpoke">慢半拍 (閃避-3%)</option>
-                <option value="sluggish">遲鈍 (攻速-10%)</option>
-                <option value="neutral">中性/無戰鬥加成 (路人甲/倔強/微笑等)</option>
               </select>
             </div>
           </div>
@@ -494,23 +498,31 @@
               <input type="number" id="m_crit" min="0" max="10" step="1" oninput="onCharChange()" />
             </div>
             <div class="field">
-              <label>特性：閃電等級 (Lv.0~5)</label>
+              <label>特性：閃電等級 (實機除法倍數)</label>
               <select id="t_lightning" onchange="onCharChange()">
-                <option value="0">Lv.0 (+0% 攻速)</option>
-                <option value="1">Lv.1 (+1.2% 攻速)</option>
-                <option value="2">Lv.2 (+2.4% 攻速)</option>
-                <option value="3">Lv.3 (+3.6% 攻速)</option>
-                <option value="4">Lv.4 (+4.8% 攻速)</option>
-                <option value="5">Lv.5 (+6.0% 攻速)</option>
+                <option value="0">Lv.0 (×1.0)</option>
+                <option value="1">Lv.1 (÷1.1 攻速)</option>
+                <option value="2">Lv.2 (÷1.2 攻速)</option>
+                <option value="3">Lv.3 (÷1.3 攻速)</option>
+                <option value="4">Lv.4 (÷1.4 攻速)</option>
+                <option value="5">Lv.5 (÷1.5 攻速)</option>
               </select>
             </div>
             <div class="field">
-              <label>狂戰士特性：狂暴</label>
-              <label class="chk-row"><input type="checkbox" id="t_berserk" onchange="onCharChange()" /> 開啟狂暴 (+40%攻速)</label>
+              <label>狂戰士：狂暴 (滿等÷4)</label>
+              <label class="chk-row"><input type="checkbox" id="t_berserk" onchange="onCharChange()" /> 開啟狂暴 (攻速÷4)</label>
             </div>
             <div class="field">
               <label>地下副本通關加成 (%)</label>
               <input type="number" id="b_dungeon" min="0" max="500" step="0.5" oninput="onCharChange()" />
+            </div>
+            <div class="field">
+              <label>實戰狀態 (心情/飢餓歸零)</label>
+              <label class="chk-row"><input type="checkbox" id="t_low_status" onchange="onCharChange()" /> 低心情/飢餓0 (攻×0.8)</label>
+            </div>
+            <div class="field">
+              <label>其他特性備註 (如雙重/第六感)</label>
+              <input type="text" id="t_note" placeholder="例：雙重攻擊 Lv.5" oninput="onCharChange()" />
             </div>
           </div>
         </div>
@@ -523,7 +535,7 @@
             <div class="field"><label>公會 致命 %</label><input type="number" id="b_guild_crit" step="1" oninput="onCharChange()" /></div>
             <div class="field"><label>公會 閃避 %</label><input type="number" id="b_guild_dodge" step="1" oninput="onCharChange()" /></div>
             <div class="field"><label>建築 攻擊%</label><input type="number" id="b_bldg_atk" step="0.1" oninput="onCharChange()" /></div>
-            <div class="field"><label>圖鑑+文物 攻擊% (獨立乘區)</label><input type="number" id="b_codex_relic_atk" step="0.1" oninput="onCharChange()" /></div>
+            <div class="field"><label>圖鑑+文物 攻擊% (外部乘區)</label><input type="number" id="b_codex_relic_atk" step="0.1" oninput="onCharChange()" /></div>
             <div class="field"><label>建築+圖鑑+文物 防禦%</label><input type="number" id="b_ext_def" step="0.1" oninput="onCharChange()" /></div>
             <div class="field"><label>建築+圖鑑+文物+時裝+騎寵 體力%</label><input type="number" id="b_ext_hp" step="0.1" oninput="onCharChange()" /></div>
             <div class="field"><label>建築+文物 爆傷%</label><input type="number" id="b_ext_cdmg" step="0.1" oninput="onCharChange()" /></div>
@@ -531,11 +543,16 @@
             <div class="field"><label>寵物 攻擊%</label><input type="number" id="b_pet_atk" step="0.5" oninput="onCharChange()" /></div>
             <div class="field"><label>寵物 防禦%</label><input type="number" id="b_pet_def" step="0.5" oninput="onCharChange()" /></div>
             <div class="field"><label>寵物 吸血%</label><input type="number" id="b_pet_ls" step="0.5" oninput="onCharChange()" /></div>
+            <div class="field"><label>時裝 攻擊%</label><input type="number" id="b_costume_atk" step="0.5" oninput="onCharChange()" /></div>
+            <div class="field"><label>印章 攻擊%</label><input type="number" id="b_seal_atk" step="0.5" oninput="onCharChange()" /></div>
+            <div class="field"><label>夥伴 體力%</label><input type="number" id="b_partner_hp" step="0.5" oninput="onCharChange()" /></div>
             <div class="field"><label>時裝/翅膀 減傷%</label><input type="number" id="b_costume_dr" step="0.5" oninput="onCharChange()" /></div>
+            <div class="field"><label>騎寵 攻擊%</label><input type="number" id="b_mount_atk" step="0.5" oninput="onCharChange()" /></div>
+            <div class="field"><label>騎寵 爆傷%</label><input type="number" id="b_mount_cdmg" step="0.5" oninput="onCharChange()" /></div>
+            <div class="field"><label>騎寵 吸血%</label><input type="number" id="b_mount_ls" step="0.5" oninput="onCharChange()" /></div>
             <div class="field"><label>騎寵 減傷%</label><input type="number" id="b_mount_dr" step="0.5" oninput="onCharChange()" /></div>
             <div class="field"><label>騎寵 獨立閃避%</label><input type="number" id="b_mount_dodge" step="0.5" oninput="onCharChange()" /></div>
-            <div class="field"><label>鞋子基本防禦刻印%</label><input type="number" id="b_shoe_engrave" step="0.5" oninput="onCharChange()" /></div>
-            <div class="field"><label>刻印顯示位置</label><label class="chk-row"><input type="checkbox" id="b_shoe_baked" onchange="onCharChange()" /> 卡面已含刻印(防重乘)</label></div>
+            <div class="field"><label>刻印備註 (卡面已含)</label><input type="text" id="b_engrave_note" placeholder="例：武7%/項7%/戒7%" oninput="onCharChange()" /></div>
           </div>
         </div>
       </section>
@@ -547,8 +564,8 @@
           <div class="sec-title"><span>🎯 實機「真 0.25 滿速」驗算器</span></div>
           <p style="font-size:12px;color:var(--text-dim);margin:0 0 8px 0;">直接輸入遊戲主面板上的「攻擊力」與「每秒攻擊力」，精準算出小數點後四位，抓出四捨五入的假滿速。</p>
           <div class="grid-2">
-            <div class="field"><label>遊戲面板：攻擊力</label><input type="number" id="v_atk" value="2012788" oninput="calcRealVerifier()" /></div>
-            <div class="field"><label>遊戲面板：每秒攻擊力</label><input type="number" id="v_dps" value="1475651" oninput="calcRealVerifier()" /></div>
+            <div class="field"><label>遊戲面板：攻擊力</label><input type="number" id="v_atk" value="6917698" oninput="calcRealVerifier()" /></div>
+            <div class="field"><label>遊戲面板：每秒攻擊力</label><input type="number" id="v_dps" value="27670790" oninput="calcRealVerifier()" /></div>
           </div>
           <div id="verifierResult" style="margin-top:8px;"></div>
         </div>
@@ -608,24 +625,27 @@
 <script>
 // ======================== DATA DEFINITIONS ========================
 const CLASS_CONFIG = {
-  darklord:     { name: '黑暗領主', role: 'tank',  baseHp: 115718, baseAtk: 27654, baseDef: 13322, baseCrit: 7, baseDodge: 6, defWeaponAs: 2.20, targetAs: 0.25 },
-  conjurer:     { name: '魔咒師',   role: 'dps',   baseHp: 115718, baseAtk: 27654, baseDef: 13322, baseCrit: 7, baseDodge: 6, defWeaponAs: 2.20, targetAs: 0.25 },
-  inquisitor:   { name: '審判官',   role: 'bruiser', baseHp: 132000, baseAtk: 29000, baseDef: 16500, baseCrit: 7, baseDodge: 3, defWeaponAs: 2.30, targetAs: 0.25 },
-  archer:       { name: '鳳凰特弓', role: 'boss',  baseHp: 108000, baseAtk: 30000, baseDef: 11500, baseCrit: 8, baseDodge: 5, defWeaponAs: 2.10, targetAs: 0.25 },
-  duelist:      { name: '決鬥者',   role: 'dps',   baseHp: 128000, baseAtk: 31500, baseDef: 12800, baseCrit: 7, baseDodge: 3, defWeaponAs: 2.00, targetAs: 0.25 },
-  dragonknight: { name: '龍騎士',   role: 'dps',   baseHp: 125000, baseAtk: 30500, baseDef: 14800, baseCrit: 7, baseDodge: 4, defWeaponAs: 2.15, targetAs: 0.25 }
+  darklord:     { name: '黑暗領主', role: 'tank',    baseHp: 115718, baseAtk: 30524, baseDef: 1906, baseCrit: 7, baseDodge: 6, defWeaponAs: 2.20, targetAs: 0.25 },
+  conjurer:     { name: '魔咒師',   role: 'dps',     baseHp: 115718, baseAtk: 30524, baseDef: 1906, baseCrit: 6, baseDodge: 7, defWeaponAs: 2.20, targetAs: 0.25 },
+  inquisitor:   { name: '審判官',   role: 'bruiser', baseHp: 124142, baseAtk: 21500, baseDef: 2120, baseCrit: 3, baseDodge: 3, defWeaponAs: 2.50, targetAs: 0.25 },
+  archer:       { name: '特級弓手', role: 'boss',    baseHp: 114181, baseAtk: 17418, baseDef: 1868, baseCrit: 7, baseDodge: 7, defWeaponAs: 1.80, targetAs: 0.25 },
+  duelist:      { name: '決鬥者',   role: 'dps',     baseHp: 128000, baseAtk: 26000, baseDef: 1950, baseCrit: 7, baseDodge: 3, defWeaponAs: 2.00, targetAs: 0.25 },
+  dragonknight: { name: '龍騎士',   role: 'dps',     baseHp: 125000, baseAtk: 24000, baseDef: 2050, baseCrit: 7, baseDodge: 4, defWeaponAs: 2.15, targetAs: 0.25 }
 };
 
 const PERSONALITY_MAP = {
-  heroic:         { label: '英雄心態', aspd: 7,  atk: 0, def: 0, hp: 0, dr: 0, dodge: 0, crit: 0 },
-  indestructible: { label: '金剛不壞', aspd: 0,  atk: 0, def: 0, hp: 0, dr: 10, dodge: 0, crit: 0 },
-  swift:          { label: '快手',     aspd: 10, atk: 0, def: 0, hp: 0, dr: 0, dodge: 0, crit: 0 },
-  agile:          { label: '靈敏',     aspd: 0,  atk: 0, def: 0, hp: 0, dr: 0, dodge: 3, crit: 0 },
-  wise:           { label: '睿智',     aspd: 0,  atk: 0, def: 0, hp: 0, dr: 0, dodge: 0, crit: 3 },
-  cheater:        { label: '老千',     aspd: 0,  atk: 10, def: 0, hp: 0, dr: 0, dodge: 0, crit: 0 },
-  slowpoke:       { label: '慢半拍',   aspd: 0,  atk: 0, def: 0, hp: 0, dr: 0, dodge: -3, crit: 0 },
-  sluggish:       { label: '遲鈍',     aspd: -10, atk: 0, def: 0, hp: 0, dr: 0, dodge: 0, crit: 0 },
-  neutral:        { label: '中性個性', aspd: 0,  atk: 0, def: 0, hp: 0, dr: 0, dodge: 0, crit: 0 }
+  heroic:         { label: '英雄心態', aspd: 7,   atk: 7,   def: 0, hp: 0, dr: 0,  dodge: 0,  crit: 0 },
+  strong:         { label: '大力',     aspd: 0,   atk: 10,  def: 0, hp: 0, dr: 0,  dodge: 0,  crit: 0 },
+  indestructible: { label: '金剛不壞', aspd: 0,   atk: 0,   def: 0, hp: 0, dr: 10, dodge: 0,  crit: 0 },
+  swift:          { label: '快手',     aspd: 10,  atk: 0,   def: 0, hp: 0, dr: 0,  dodge: 0,  crit: 0 },
+  agile:          { label: '火箭/靈敏',aspd: 0,   atk: 0,   def: 0, hp: 0, dr: 0,  dodge: 3,  crit: 0 },
+  wise:           { label: '睿智',     aspd: 0,   atk: 0,   def: 0, hp: 0, dr: 0,  dodge: 0,  crit: 3 },
+  cheater:        { label: '老千',     aspd: 0,   atk: 0,   def: 0, hp: 0, dr: 0,  dodge: 0,  crit: 0 },
+  neutral:        { label: '中性個性', aspd: 0,   atk: 0,   def: 0, hp: 0, dr: 0,  dodge: 0,  crit: 0 },
+  fragile:        { label: '虛弱',     aspd: 0,   atk: -10, def: 0, hp: 0, dr: 0,  dodge: 0,  crit: 0 },
+  sluggish:       { label: '遲鈍-攻速',aspd: -10, atk: 0,   def: 0, hp: 0, dr: 0,  dodge: 0,  crit: 0 },
+  dull:           { label: '遲鈍-致命',aspd: 0,   atk: 0,   def: 0, hp: 0, dr: 0,  dodge: 0,  crit: -3 },
+  slowpoke:       { label: '慢半拍',   aspd: 0,   atk: 0,   def: 0, hp: 0, dr: 0,  dodge: -3, crit: 0 }
 };
 
 const GRADE_DEFS = [
@@ -668,8 +688,18 @@ const AFFIX_TYPES = [
   { key: 'undead_dmg', label: '不死生物 % 傷害 (廢詞)' },
   { key: 'primate_dmg',label: '靈長類 % 傷害 (廢詞)' },
   { key: 'mat_drop',   label: '% 概率獲得材料 (廢詞)' },
-  { key: 'exp_up',     label: '獲得經驗值 % (廢詞)' },
-  { key: 'stamina_red',label: '精氣消耗量 % 減少' }
+  { key: 'exp_up',       label: '獲得經驗值 % (廢詞)' },
+  { key: 'ignore_def',   label: '武器：無視敵人防禦力 %' },
+  { key: 'thunder_proc', label: '武器：天雷動觸發 %' },
+  { key: 'move_spd',     label: '移動速度 % 加快' },
+  { key: 'bonus_dmg',    label: '符文：攻擊時對敵追加 % 傷害 (繁中誤譯)' },
+  { key: 'mood_red',     label: '心情消耗量 % 減少' },
+  { key: 'double_gold',  label: '擊殺機率獲得雙倍金幣 %' },
+  { key: 'stamina_red',  label: '精氣消耗量 % 減少' },
+  { key: 'hunger_red',   label: '飢餓消耗量 % 減少' },
+  { key: 'mood_rec',     label: '符文：攻擊機率恢復 % 心情' },
+  { key: 'hunger_rec',   label: '符文：攻擊機率恢復 % 飢餓' },
+  { key: 'stamina_rec',  label: '符文：攻擊機率恢復 % 精氣' }
 ];
 
 const VIRTUE_OPTIONS = [
@@ -701,11 +731,16 @@ function makeBaseVillageBuffs() {
     pet_atk: 6,
     pet_def: 6,
     pet_ls: 10,
+    costume_atk: 0,        // 時裝攻擊% (巴萊因0 / 艾斯特6)
+    seal_atk: 0,           // 印章攻擊% (巴萊因0 / 艾斯特10)
+    partner_hp: 0,         // 夥伴體力% (巴萊因0 / 艾斯特6)
     costume_dr: 3,
+    mount_atk: 0,
+    mount_cdmg: 0,
+    mount_ls: 0,
     mount_dr: 2,
     mount_dodge: 8,
-    shoe_engrave: 7,
-    shoe_baked: true       // 裝備卡防禦數值已含刻印，計算前還原未刻印底值
+    engrave_note: '鞋防+7%'
   };
 }
 
@@ -717,7 +752,7 @@ function getBalainRealState() {
     personality: 'heroic',
     grades: { hp: 2, atk: 2, def: 1, crit: 2, aspd: 0, dodge: 1 },
     secret: { aspd: 0, dodge: 0, crit: 0 },
-    traits: { lightning: 0, berserk: false },
+    traits: { lightning: 0, berserk: false, low_status: true, note: '截圖時心情0' },
     buffs: makeBaseVillageBuffs(),
     equip: {
       weapon:   { name: '超越 原始拐杖 II', base: 481388, weaponAs: 2.20, inherent: 48, virtue: 'spirit', gabriel: false,
@@ -847,14 +882,142 @@ function getPresets() {
     }
   };
 
+  const estBuffs = makeBaseVillageBuffs();
+  estBuffs.costume_atk = 6;
+  estBuffs.seal_atk = 10;
+  estBuffs.partner_hp = 6;
+  estBuffs.costume_dr = 0;
+  estBuffs.mount_dodge = 9.5;
+  estBuffs.engrave_note = '武攻+7% / 項體+7% / 戒體+7%';
+
+  const estReal = {
+    name: '金剛不壞 艾斯特',
+    cls: 'inquisitor',
+    tier: 'H',
+    personality: 'indestructible',
+    grades: { hp: 1, atk: 1, def: 2, crit: 2, aspd: 2, dodge: 2 },
+    secret: { aspd: 10, dodge: 0, crit: 0 },
+    traits: { lightning: 0, berserk: false, low_status: false, note: '第六感 Lv.5' },
+    buffs: estBuffs,
+    equip: {
+      weapon:   { name: '超越 極·妙爾尼爾 III', base: 1108313, weaponAs: 2.50, inherent: 60, virtue: 'devotion', gabriel: false,
+                  affixes: [{t:'ignore_def',v:33},{t:'thunder_proc',v:22},{t:'atk_pct',v:15}], rune: {t:'demon_dmg',v:18} },
+      helmet:   { name: '超越 加百利頭環 II', base: 146822, inherent: 11.7, virtue: 'devotion', gabriel: true,
+                  affixes: [{t:'atk_pct',v:15},{t:'aspd',v:15},{t:'none',v:0}], rune: {t:'mood_rec',v:3} },
+      armor:    { name: '超越 古代盔甲 II', base: 168168, inherent: 11.7, virtue: 'justice', gabriel: false,
+                  affixes: [{t:'dodge',v:6},{t:'crit',v:9},{t:'dr25',v:15}], rune: {t:'hunger_rec',v:3} },
+      gloves:   { name: '超越 古代手套 III', base: 133915, inherent: 13.5, virtue: 'justice', gabriel: false,
+                  affixes: [{t:'crit_dmg',v:26},{t:'dodge',v:9},{t:'aspd',v:9}], rune: {t:'hunger_red',v:15} },
+      boots:    { name: '超越 原始頸甲 III', base: 142619, inherent: 13.5, virtue: 'justice', gabriel: false,
+                  affixes: [{t:'aspd',v:10},{t:'crit',v:8},{t:'move_spd',v:7}], rune: {t:'bonus_dmg',v:5} },
+      necklace: { name: '超越 原始項鍊 II', base: 1300565, inherent: 78, virtue: 'justice', gabriel: false,
+                  affixes: [{t:'aspd',v:11},{t:'lifesteal',v:12},{t:'dodge',v:7}], rune: {t:'atk_pct',v:12} },
+      ring:     { name: '超越 原始戒指 II', base: 2113187, inherent: 78, virtue: 'justice', gabriel: false,
+                  affixes: [{t:'dodge',v:11},{t:'crit',v:11},{t:'dr25',v:13}], rune: {t:'stamina_rec',v:1} },
+      belt:     { name: '超越 黃金腰帶 III', base: 1017878, inherent: 90, virtue: 'devotion', gabriel: false,
+                  affixes: [{t:'aspd',v:10},{t:'hp_pct',v:12},{t:'crit',v:6}], rune: {t:'none',v:0} }
+    }
+  };
+
+  inq.buffs.costume_atk = 6;
+  inq.buffs.seal_atk = 10;
+  inq.buffs.partner_hp = 6;
+  inq.buffs.costume_dr = 0;
+  inq.buffs.mount_dodge = 9.5;
+  inq.equip.weapon.weaponAs = 2.50;
+
+  const krinasBuffs = makeBaseVillageBuffs();
+  krinasBuffs.ext_hp = 39.45; // 無騎寵體力4% (建築19.85+時裝4+圖鑑7.6+文物8)
+  krinasBuffs.costume_atk = 6;
+  krinasBuffs.costume_dr = 0;
+  krinasBuffs.mount_atk = 6;
+  krinasBuffs.mount_cdmg = 9;
+  krinasBuffs.mount_ls = 8.5;
+  krinasBuffs.mount_dr = 0;
+  krinasBuffs.mount_dodge = 0;
+  krinasBuffs.engrave_note = '無刻印';
+
+  const krinasReal = {
+    name: '老千 克利納斯',
+    cls: 'conjurer',
+    tier: 'L',
+    personality: 'cheater',
+    grades: { hp: 2, atk: 2, def: 1, crit: 2, aspd: 2, dodge: 2 },
+    secret: { aspd: 10, dodge: 0, crit: 10 },
+    traits: { lightning: 5, berserk: false, low_status: true, note: '閃電 Lv.5 (截圖時飢餓0)' },
+    buffs: krinasBuffs,
+    equip: {
+      weapon:   { name: '超越 原始拐杖 II', base: 813503, weaponAs: 2.20, inherent: 48, virtue: 'justice', gabriel: false,
+                  affixes: [{t:'demon_proc',v:10},{t:'demon_dmg',v:20},{t:'aspd',v:6}], rune: {t:'crit_dmg',v:20} },
+      helmet:   { name: '超越 加百利頭環 +20', base: 146529, inherent: 9, virtue: 'justice', gabriel: true,
+                  affixes: [{t:'atk_pct',v:25},{t:'aspd',v:13},{t:'none',v:0}], rune: {t:'none',v:0} },
+      armor:    { name: '超越 古代盔甲 +20', base: 100699, inherent: 9, virtue: 'spirit', gabriel: false,
+                  affixes: [{t:'aspd',v:10},{t:'double_gold',v:14},{t:'atk_pct',v:15}], rune: {t:'hunger_rec',v:3} },
+      gloves:   { name: '超越 原始手套 II', base: 177907, inherent: 11.7, virtue: 'justice', gabriel: false,
+                  affixes: [{t:'aspd',v:11},{t:'crit',v:5},{t:'animal_dmg',v:28}], rune: {t:'atk_pct',v:10} },
+      boots:    { name: '超越 古代頸甲 +20', base: 102303, inherent: 9, virtue: 'justice', gabriel: false,
+                  affixes: [{t:'aspd',v:7},{t:'lifesteal',v:9},{t:'crit',v:9}], rune: {t:'stamina_rec',v:1} },
+      necklace: { name: '超越 古代項鍊 +20', base: 839808, inherent: 60, virtue: 'justice', gabriel: false,
+                  affixes: [{t:'aspd',v:6},{t:'mood_red',v:13},{t:'crit_dmg',v:20}], rune: {t:'demon_dmg',v:18} },
+      ring:     { name: '超越 原始戒指 +20', base: 1364688, inherent: 60, virtue: 'spirit', gabriel: false,
+                  affixes: [{t:'crit_dmg',v:32},{t:'crit',v:9},{t:'stamina_red',v:7}], rune: {t:'crit',v:3} },
+      belt:     { name: '超越 地獄腰帶 +20', base: 1368576, inherent: 60, virtue: 'spirit', gabriel: false,
+                  affixes: [{t:'crit_dmg',v:22},{t:'dr25',v:15},{t:'lifesteal',v:17}], rune: {t:'mood_rec',v:3} }
+    }
+  };
+
+  const fionaBuffs = makeBaseVillageBuffs();
+  fionaBuffs.ext_hp = 39.45; // 無騎寵體力4%
+  fionaBuffs.costume_atk = 6;
+  fionaBuffs.costume_dr = 0;
+  fionaBuffs.mount_atk = 4;
+  fionaBuffs.mount_cdmg = 6;
+  fionaBuffs.mount_ls = 5.5;
+  fionaBuffs.mount_dr = 0;
+  fionaBuffs.mount_dodge = 0;
+  fionaBuffs.engrave_note = '無刻印';
+
+  const fionaReal = {
+    name: '陰險 皮奧娜',
+    cls: 'archer',
+    tier: 'L',
+    personality: 'neutral',
+    grades: { hp: 2, atk: 2, def: 0, crit: 2, aspd: 2, dodge: 2 },
+    secret: { aspd: 0, dodge: 0, crit: 10 },
+    traits: { lightning: 0, berserk: false, low_status: false, note: '雙重攻擊 Lv.5' },
+    buffs: fionaBuffs,
+    equip: {
+      weapon:   { name: '超越 原始弓箭 II', base: 469246, weaponAs: 1.80, inherent: 48, virtue: 'justice', gabriel: false,
+                  affixes: [{t:'demon_proc',v:12},{t:'mat_drop',v:12},{t:'stamina_red',v:16}], rune: {t:'lifesteal',v:8} },
+      helmet:   { name: '超越 加百利頭環 +20', base: 175835, inherent: 9, virtue: 'justice', gabriel: true,
+                  affixes: [{t:'atk_pct',v:17},{t:'aspd',v:13},{t:'none',v:0}], rune: {t:'none',v:0} },
+      armor:    { name: '超越 原始盔甲 +20', base: 196538, inherent: 9, virtue: 'justice', gabriel: false,
+                  affixes: [{t:'atk_pct',v:22},{t:'aspd',v:9},{t:'def_pct',v:21}], rune: {t:'boss_dmg',v:18} },
+      gloves:   { name: '超越 原始手套 +20', base: 146480, inherent: 9, virtue: 'justice', gabriel: false,
+                  affixes: [{t:'aspd',v:12},{t:'dr25',v:16},{t:'hp_pct',v:16}], rune: {t:'hunger_rec',v:3} },
+      boots:    { name: '超越 古代頸甲 +20', base: 92073, inherent: 9, virtue: 'justice', gabriel: false,
+                  affixes: [{t:'aspd',v:9},{t:'crit',v:7},{t:'crit_dmg',v:27}], rune: {t:'stamina_rec',v:1} },
+      necklace: { name: '超越 古代項鍊 +20', base: 839808, inherent: 60, virtue: 'devotion', gabriel: false,
+                  affixes: [{t:'mood_red',v:6},{t:'aspd',v:6},{t:'hp_pct',v:18}], rune: {t:'bonus_dmg',v:6} },
+      ring:     { name: '超越 古代戒指 +20', base: 1049760, inherent: 60, virtue: 'devotion', gabriel: false,
+                  affixes: [{t:'aspd',v:10},{t:'def_pct',v:8},{t:'atk_pct',v:13}], rune: {t:'none',v:0} },
+      belt:     { name: '超越 黃金腰帶 +20', base: 699840, inherent: 60, virtue: 'justice', gabriel: false,
+                  affixes: [{t:'move_spd',v:6},{t:'boss_dmg',v:30},{t:'aspd',v:7}], rune: {t:'mood_rec',v:3} }
+    }
+  };
+
+  dlBis.traits.low_status = false;
+  inq.traits.low_status = false;
+
   return {
     balain_real: bReal,
+    est_real: estReal,
+    krinas_real: krinasReal,
+    fiona_real: fionaReal,
     balain_runes: bRunes,
     balain_reroll: bReroll,
     dl_bis: dlBis,
-    inquisitor: inq,
-    conjurer: conj,
-    archer: arch
+    inquisitor: inq
   };
 }
 
@@ -866,7 +1029,24 @@ function normalizeBuildData(st) {
     b.bldg_atk = 19.1;
     b.codex_relic_atk = Math.max(0, Number((oldExt - 19.1).toFixed(2)));
   }
-  if (b.shoe_baked === undefined) b.shoe_baked = true;
+  if (b.costume_atk === undefined) b.costume_atk = 0;
+  if (b.seal_atk === undefined) b.seal_atk = 0;
+  if (b.partner_hp === undefined) b.partner_hp = 0;
+  if (b.mount_atk === undefined) b.mount_atk = 0;
+  if (b.mount_cdmg === undefined) b.mount_cdmg = 0;
+  if (b.mount_ls === undefined) b.mount_ls = 0;
+  if (b.engrave_note === undefined) {
+    b.engrave_note = b.shoe_engrave ? ('鞋防+' + b.shoe_engrave + '%') : '';
+  }
+  if (!st.traits) st.traits = { lightning: 0, berserk: false, low_status: false, note: '' };
+  if (st.traits.low_status === undefined) st.traits.low_status = false;
+  if (st.traits.note === undefined) st.traits.note = '';
+  if (st.equip) {
+    Object.keys(st.equip).forEach(k => {
+      const it = st.equip[k];
+      if (it && it.rune && it.rune.t === 'dmg_taken_up') it.rune.t = 'bonus_dmg';
+    });
+  }
   return st;
 }
 
@@ -902,7 +1082,8 @@ function computeBuild(st) {
   const eqSum = {
     aspd: 0, dodge: 0, dr25: 0, def_pct: 0, hp_pct: 0, lifesteal: 0,
     atk_pct: 0, crit: 0, crit_dmg: 0, demon_dmg: 0, boss_dmg: 0,
-    dodge_proc: 0, demon_proc: 0, wasteCount: 0, emptyRunes: 0
+    dodge_proc: 0, demon_proc: 0, ignore_def: 0, thunder_proc: 0,
+    bonus_dmg: 0, move_spd: 0, double_gold: 0, wasteCount: 0, emptyRunes: 0
   };
   const wasteTypes = new Set(['animal_dmg', 'undead_dmg', 'primate_dmg', 'mat_drop', 'exp_up']);
   const virtues = { devotion: 0, spirit: 0, justice: 0, mercy: 0, honor: 0 };
@@ -922,10 +1103,7 @@ function computeBuild(st) {
     if (!item) return;
     if (sd.baseKind === 'def') {
       let b = Number(item.base) || 0;
-      if (sd.key === 'boots' && b > 0) {
-        const engPct = Number(st.buffs.shoe_engrave) || 0;
-        b = st.buffs.shoe_baked ? (b / (1 + engPct / 100)) : (b * (1 + engPct / 100));
-      }
+      // 經巴萊因與艾斯特雙重驗證：裝備插槽刻印(+7%)已反映在卡面數值內，直接採用卡面不重複乘除
       baseArmorDef += b;
       armorInhDr += Number(item.inherent) || 0;
     } else if (sd.baseKind === 'hp') {
@@ -968,35 +1146,42 @@ function computeBuild(st) {
 
   const b = st.buffs;
 
-  // HP (全部加算在同一乘區 — 經T1/T2雙重驗證誤差<1點)
-  const totalHpPct = (Number(b.guild_main)||0) + gVal.hp + tierBonus.hp + pers.hp + (Number(b.ext_hp)||0) + accInhHp + eqSum.hp_pct;
+  // HP (全部加算在同一乘區 — 經巴萊因T1/T2與艾斯特驗證誤差≤1點)
+  const totalHpPct = (Number(b.guild_main)||0) + gVal.hp + tierBonus.hp + pers.hp + (Number(b.ext_hp)||0) + (Number(b.partner_hp)||0) + accInhHp + eqSum.hp_pct;
   const estHp = Math.round((cfg.baseHp + baseAccHp) * (1 + totalHpPct / 100));
 
-  // ATK (圖鑑+文物為獨立乘區，整體傷害%為獨立乘區 — 經T1/T2驗證誤差<1點)
-  const mainAtkPct = (Number(b.guild_main)||0) + (Number(b.dungeon)||0) + gVal.atk + tierBonus.atk + pers.atk + (Number(b.bldg_atk)||0) + (Number(b.pet_atk)||0) + eqSum.atk_pct;
-  const codexRelicAtkPct = Number(b.codex_relic_atk) || 0;
-  const atkMult = (1 + mainAtkPct / 100) * (1 + codexRelicAtkPct / 100);
-  const totalAtkPct = (atkMult - 1) * 100;
-  const estAtk = Math.round((cfg.baseAtk + baseWeaponAtk) * atkMult * (1 + weaponInhDmg / 100));
+  // 正義美德套裝僅作用於實戰打怪傷害，不計入角色主面板攻擊力（經克利納斯與皮奧娜驗證）
+  const jTier = virtueTiers.justice ? virtueTiers.justice.tier : 0;
+  const justicePct = jTier === 3 ? 30 : (jTier === 2 ? 20 : (jTier === 1 ? 10 : 0));
 
-  // DEF (地下副本通關加成為獨立乘區 — 經T1/T2驗證誤差<1點)
+  // ATK (Formula B2 — 經4職業5組實機快照交叉驗證誤差 < 0.08%)
+  // (基礎+武器) × (1+地下副本%) × (1+主加算%) × (1+圖鑑+文物+時裝+騎寵+印章%) × (1+武器整體傷害%) × 狀態倍率
+  const dungAtkPct = Number(b.dungeon) || 0;
+  const mainAtkPct = (Number(b.guild_main)||0) + gVal.atk + tierBonus.atk + pers.atk + (Number(b.bldg_atk)||0) + (Number(b.pet_atk)||0) + eqSum.atk_pct;
+  const extAtkBracketPct = (Number(b.codex_relic_atk)||0) + (Number(b.costume_atk)||0) + (Number(b.mount_atk)||0) + (Number(b.seal_atk)||0);
+  const statusAtkMult = st.traits.low_status ? 0.80 : 1.00;
+  const atkMult = (1 + dungAtkPct / 100) * (1 + mainAtkPct / 100) * (1 + extAtkBracketPct / 100);
+  const totalAtkPct = (atkMult - 1) * 100;
+  const estAtk = Math.round((cfg.baseAtk + baseWeaponAtk) * atkMult * (1 + weaponInhDmg / 100) * statusAtkMult);
+
+  // DEF (地下副本獨立乘區 — 經4職業5組實機快照驗證誤差 < 0.01%)
   const nonDungDefPct = (Number(b.guild_main)||0) + gVal.def + tierBonus.def + pers.def + (Number(b.ext_def)||0) + (Number(b.pet_def)||0) + eqSum.def_pct;
   const dungDefPct = Number(b.dungeon) || 0;
   const defMult = (1 + dungDefPct / 100) * (1 + nonDungDefPct / 100);
   const totalDefPct = (defMult - 1) * 100;
   const estDef = Math.round((cfg.baseDef + baseArmorDef) * defMult);
 
-  // ASPD (calibrated: baseWeaponAs * (1 - totalAspdPct/100), clamped >= 0.25)
-  const lightBonus = (Number(st.traits.lightning) || 0) * 1.2;
-  const berserkBonus = st.traits.berserk ? 40 : 0;
-  const nonEqAspd = gVal.aspd + pers.aspd + (Number(b.guild_aspd)||0) + (Number(st.secret.aspd)||0) + lightBonus + berserkBonus;
+  // ASPD (實機除法公式：武器攻速 × (1 - 總攻速%) ÷ (1 + 0.1×閃電 + 狂暴3.0))
+  const lightLv = Number(st.traits.lightning) || 0;
+  const speedDiv = 1 + 0.1 * lightLv + (st.traits.berserk ? 3.0 : 0);
+  const nonEqAspd = gVal.aspd + pers.aspd + (Number(b.guild_aspd)||0) + (Number(st.secret.aspd)||0);
   const totalAspdPct = nonEqAspd + eqSum.aspd;
-  const rawAspd = weaponAs * (1 - totalAspdPct / 100);
+  const rawAspd = (weaponAs * (1 - totalAspdPct / 100)) / speedDiv;
   const realAspd = Math.max(0.25, rawAspd);
   const estDps = Math.round(estAtk / realAspd);
 
-  // Needed total ASPD% for exact 0.2500: weaponAs * (1 - X/100) = 0.25 => X = (1 - 0.25/weaponAs)*100
-  const reqTotalAspd = (1 - 0.25 / weaponAs) * 100;
+  // Needed total ASPD% for exact 0.2500: weaponAs * (1 - X/100) / speedDiv = 0.25
+  const reqTotalAspd = Math.max(0, (1 - (0.25 * speedDiv) / weaponAs) * 100);
   const reqEqAspd = Math.max(0, reqTotalAspd - nonEqAspd);
   const aspdGap = reqEqAspd - eqSum.aspd;
 
@@ -1010,11 +1195,11 @@ function computeBuild(st) {
   const eqCritOver = Math.max(0, eqSum.crit - 50);
   const totalCrit = cfg.baseCrit + gVal.crit + (Number(b.guild_crit)||0) + (Number(b.ext_crit)||0) + (Number(st.secret.crit)||0) + pers.crit + eqCritCapped;
 
-  // Crit DMG (base 150%)
-  const totalCritDmg = 150 + (Number(b.ext_cdmg)||0) + eqSum.crit_dmg;
+  // Crit DMG (base 150% + 建築文物 + 騎寵 + 裝備符文)
+  const totalCritDmg = 150 + (Number(b.ext_cdmg)||0) + (Number(b.mount_cdmg)||0) + eqSum.crit_dmg;
 
-  // Lifesteal
-  const totalLifesteal = eqSum.lifesteal + (Number(b.pet_ls)||0);
+  // Lifesteal (裝備符文 + 寵物 + 騎寵)
+  const totalLifesteal = eqSum.lifesteal + (Number(b.pet_ls)||0) + (Number(b.mount_ls)||0);
 
   // 25% DmgRed Chance
   const dr25Raw = eqSum.dr25;
@@ -1036,7 +1221,12 @@ function computeBuild(st) {
     totalCrit, eqCritCapped, eqCritOver,
     totalCritDmg, totalLifesteal,
     dr25Raw, dr25Eff, constDrAdd, constDrMult,
-    dodgeProcInterval
+    dodgeProcInterval,
+    justicePct,
+    statusAtkMult,
+    speedDiv,
+    thunderProcInterval: eqSum.thunder_proc > 0 ? (realAspd / (eqSum.thunder_proc / 100)) : null,
+    demonProcInterval: eqSum.demon_proc > 0 ? (realAspd / (eqSum.demon_proc / 100)) : null
   };
 }
 
@@ -1070,6 +1260,8 @@ function renderCharForm() {
   document.getElementById('m_crit').value = state.secret.crit;
   document.getElementById('t_lightning').value = state.traits.lightning;
   document.getElementById('t_berserk').checked = !!state.traits.berserk;
+  document.getElementById('t_low_status').checked = !!state.traits.low_status;
+  document.getElementById('t_note').value = state.traits.note || '';
 
   normalizeBuildData(state);
   const b = state.buffs;
@@ -1078,14 +1270,15 @@ function renderCharForm() {
     b_guild_crit: 'guild_crit', b_guild_dodge: 'guild_dodge', b_bldg_atk: 'bldg_atk', b_codex_relic_atk: 'codex_relic_atk',
     b_ext_def: 'ext_def', b_ext_hp: 'ext_hp', b_ext_cdmg: 'ext_cdmg', b_ext_crit: 'ext_crit',
     b_pet_atk: 'pet_atk', b_pet_def: 'pet_def', b_pet_ls: 'pet_ls',
-    b_costume_dr: 'costume_dr', b_mount_dr: 'mount_dr', b_mount_dodge: 'mount_dodge', b_shoe_engrave: 'shoe_engrave'
+    b_costume_atk: 'costume_atk', b_seal_atk: 'seal_atk', b_partner_hp: 'partner_hp',
+    b_costume_dr: 'costume_dr', b_mount_atk: 'mount_atk', b_mount_cdmg: 'mount_cdmg', b_mount_ls: 'mount_ls', b_mount_dr: 'mount_dr', b_mount_dodge: 'mount_dodge'
   };
   Object.keys(mapIds).forEach(id => {
     const el = document.getElementById(id);
     if (el) el.value = b[mapIds[id]];
   });
-  const sbEl = document.getElementById('b_shoe_baked');
-  if (sbEl) sbEl.checked = b.shoe_baked !== false;
+  const enEl = document.getElementById('b_engrave_note');
+  if (enEl) enEl.value = b.engrave_note || '';
 
   // Grade buttons
   const gg = document.getElementById('gradeGrid');
@@ -1226,6 +1419,12 @@ function buildDashboardHTML(r) {
 
   // Diagnostics Engine
   const diags = [];
+  if (r.statusAtkMult < 1) {
+    diags.push({ t: 'info', msg: `目前勾選「低心情 / 飢餓歸零（攻擊×0.80）」以還原截圖狀態；想看滿狀態實戰面板可到分頁 2 取消勾選。` });
+  }
+  if (r.eqSum.bonus_dmg > 0) {
+    diags.push({ t: 'ok', msg: `✨ 已鑲嵌增傷符文<b>「攻擊時對敵追加 ${r.eqSum.bonus_dmg}% 傷害」</b>（遊戲繁中誤譯為「受到追加傷害」，實為正向輸出符文）。` });
+  }
   if (r.eqSum.emptyRunes > 0) {
     diags.push({ t: 'warn', msg: `身上還有 <b>${r.eqSum.emptyRunes} 個空符文槽</b>未鑲嵌，插滿可免費補大量攻速、防禦或體力。` });
   }
@@ -1254,8 +1453,20 @@ function buildDashboardHTML(r) {
     if (r.eqSum.crit < 45) {
       diags.push({ t: 'warn', msg: `裝備致命一擊目前 <b>${r.eqSum.crit}%</b>，建議盡量逼近 50% 上限。` });
     }
-    if (r.cfg.role === 'dps' && r.eqSum.demon_dmg < 80) {
-      diags.push({ t: 'warn', msg: `野區清怪核心「惡魔類傷害」目前 ${r.eqSum.demon_dmg}%，可持續疊高。` });
+    if ((r.cfg.role === 'dps' || r.cfg.role === 'bruiser') && r.eqSum.demon_dmg < 60) {
+      diags.push({ t: 'warn', msg: `野區清怪核心「惡魔類傷害」目前僅 ${r.eqSum.demon_dmg}%，建議補高（同步放大清怪與吸血量）。` });
+    }
+    if (r.cfg.role === 'bruiser' && r.eqSum.dodge < 40) {
+      diags.push({ t: 'warn', msg: `審判官裝備閃避目前 ${r.eqSum.dodge}%（上限 40%），單刷高加速區建議補滿並拉高減傷25%機率（目前 ${r.dr25Eff}%）。` });
+    }
+    if (r.cfg.role === 'bruiser' && r.eqSum.def_pct < 20) {
+      diags.push({ t: 'warn', msg: `審判官防禦%詞條目前僅 ${r.eqSum.def_pct}%，高層單刷建議補防禦%提高容錯。` });
+    }
+    if (r.thunderProcInterval) {
+      diags.push({ t: 'info', msg: `極·妙爾尼爾天雷動（${r.eqSum.thunder_proc}%）平均每 <b>${r.thunderProcInterval.toFixed(2)} 秒</b> 觸發一次。` });
+    }
+    if (r.demonProcInterval) {
+      diags.push({ t: 'info', msg: `大惡魔變身（${r.eqSum.demon_proc}%）平均每 <b>${r.demonProcInterval.toFixed(2)} 秒</b> 觸發一次。` });
     }
     if (r.cfg.role === 'boss' && r.eqSum.boss_dmg < 100) {
       diags.push({ t: 'warn', msg: `打王主力「BOSS傷害」目前 ${r.eqSum.boss_dmg}%，優先以 BOSS 傷取代一般種族傷。` });
@@ -1289,12 +1500,12 @@ function buildDashboardHTML(r) {
         <div class="stat-box">
           <div class="st-lbl"><span>⚔️ 預估攻擊力</span></div>
           <div class="st-num" style="color:#fde047;">${fmtNum(r.estAtk)}</div>
-          <div class="st-sub">等效攻擊 +${r.totalAtkPct.toFixed(1)}% (含圖鑑文物乘區)</div>
+          <div class="st-sub">等效攻擊 +${r.totalAtkPct.toFixed(1)}%${r.statusAtkMult<1?' • 低心情/飢餓×0.8':''}${r.justicePct>0?' • 實戰正義+'+r.justicePct+'%':''}</div>
         </div>
         <div class="stat-box">
           <div class="st-lbl"><span>🔥 每秒攻擊力</span></div>
           <div class="st-num" style="color:#fb923c;">${fmtNum(r.estDps)}</div>
-          <div class="st-sub">惡魔 +${r.eqSum.demon_dmg}% / BOSS +${r.eqSum.boss_dmg}%</div>
+          <div class="st-sub">惡魔 +${r.eqSum.demon_dmg}% / BOSS +${r.eqSum.boss_dmg}%${r.eqSum.ignore_def?' / 無視防'+r.eqSum.ignore_def+'%':''}</div>
         </div>
 
         <div class="stat-box wide">
@@ -1320,7 +1531,7 @@ function buildDashboardHTML(r) {
         <div class="stat-box">
           <div class="st-lbl"><span>🩸 傷害吸血</span></div>
           <div class="st-num" style="color:#f87171;">${r.totalLifesteal.toFixed(1)}%</div>
-          <div class="st-sub">裝備 ${r.eqSum.lifesteal}% ＋ 寵物 ${state.buffs.pet_ls}%</div>
+          <div class="st-sub">裝 ${r.eqSum.lifesteal}% + 寵 ${state.buffs.pet_ls}%${state.buffs.mount_ls?' + 騎 '+state.buffs.mount_ls+'%':''}</div>
         </div>
 
         <div class="stat-box">
@@ -1370,19 +1581,22 @@ function onCharChange() {
   state.secret.crit = Number(document.getElementById('m_crit').value) || 0;
   state.traits.lightning = Number(document.getElementById('t_lightning').value) || 0;
   state.traits.berserk = document.getElementById('t_berserk').checked;
+  state.traits.low_status = document.getElementById('t_low_status').checked;
+  state.traits.note = document.getElementById('t_note').value;
 
   const mapIds = {
     b_dungeon: 'dungeon', b_guild_main: 'guild_main', b_guild_aspd: 'guild_aspd',
     b_guild_crit: 'guild_crit', b_guild_dodge: 'guild_dodge', b_bldg_atk: 'bldg_atk', b_codex_relic_atk: 'codex_relic_atk',
     b_ext_def: 'ext_def', b_ext_hp: 'ext_hp', b_ext_cdmg: 'ext_cdmg', b_ext_crit: 'ext_crit',
     b_pet_atk: 'pet_atk', b_pet_def: 'pet_def', b_pet_ls: 'pet_ls',
-    b_costume_dr: 'costume_dr', b_mount_dr: 'mount_dr', b_mount_dodge: 'mount_dodge', b_shoe_engrave: 'shoe_engrave'
+    b_costume_atk: 'costume_atk', b_seal_atk: 'seal_atk', b_partner_hp: 'partner_hp',
+    b_costume_dr: 'costume_dr', b_mount_atk: 'mount_atk', b_mount_cdmg: 'mount_cdmg', b_mount_ls: 'mount_ls', b_mount_dr: 'mount_dr', b_mount_dodge: 'mount_dodge'
   };
   Object.keys(mapIds).forEach(id => {
     state.buffs[mapIds[id]] = Number(document.getElementById(id).value) || 0;
   });
-  const sbEl = document.getElementById('b_shoe_baked');
-  if (sbEl) state.buffs.shoe_baked = sbEl.checked;
+  const enEl = document.getElementById('b_engrave_note');
+  if (enEl) state.buffs.engrave_note = enEl.value;
 
   renderDashboards();
   persistActive();
@@ -1573,6 +1787,9 @@ function getAllComparePool() {
   const pool = [
     { id: '__current__', title: '【目前編輯中】' + (state.name || ''), data: state },
     { id: 'p_balain_real', title: '範本：巴萊因 (實機8件)', data: presets.balain_real },
+    { id: 'p_est_real', title: '範本：艾斯特 (實機8件)', data: presets.est_real },
+    { id: 'p_krinas_real', title: '範本：克利納斯 (實機8件)', data: presets.krinas_real },
+    { id: 'p_fiona_real', title: '範本：皮奧娜 (實機8件)', data: presets.fiona_real },
     { id: 'p_balain_runes', title: '範本：巴萊因 (空符文全攻速)', data: presets.balain_runes },
     { id: 'p_balain_reroll', title: '範本：巴萊因 (洗廢詞條改造)', data: presets.balain_reroll },
     { id: 'p_dl_bis', title: '範本：畢業黑暗領主', data: presets.dl_bis }
@@ -1720,7 +1937,7 @@ function initPWA() {
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('./sw.js')
       .then(() => {
-        statusEl.textContent = isStandalone ? '獨立 App 模式 v1.4 • 離線就緒' : 'PWA 離線快取就緒 v1.4';
+        statusEl.textContent = isStandalone ? '獨立 App 模式 v1.6 • 離線就緒' : 'PWA 離線快取就緒 v1.6';
         infoBox.innerHTML = lines.concat('✅ 離線快取 Service Worker 已啟用（飛航模式也能開）').join('<br>');
       })
       .catch(() => {
