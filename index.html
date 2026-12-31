@@ -357,7 +357,7 @@
         <img src="./icon-192.png" alt="icon" onerror="this.style.display='none'" />
         <div>
           <div class="brand-title">獵魔村物語｜配裝模擬器</div>
-          <div class="brand-sub" id="pwaStatusText">離線 PWA 版 v1.6 • 四主力全校準版</div>
+          <div class="brand-sub" id="pwaStatusText">離線 PWA 版 v1.7 • 神聖0~5與品質自動試算</div>
         </div>
       </div>
       <div class="header-actions">
@@ -421,9 +421,11 @@
             <span class="badge badge-warn" id="emptyRuneBadge">空符文槽: 0</span>
           </div>
           <div class="btn-row" style="margin-bottom:10px;">
-            <button class="btn btn-gold btn-sm" onclick="loadPreset('balain_real')">恢復巴萊因實機裝備</button>
-            <button class="btn btn-emerald btn-sm" onclick="simFillEmptyRunesASPD()">空符文全插攻速 +4%</button>
-            <button class="btn btn-blue btn-sm" onclick="simRerollBalainWaste()">洗掉廢詞條改攻速/防禦</button>
+            <button class="btn btn-gold btn-sm" onclick="simAllTopQuality()">✨ 全套洗最上級</button>
+            <button class="btn btn-emerald btn-sm" onclick="simAllSacred(3)">🔥 全套神聖 III</button>
+            <button class="btn btn-blue btn-sm" onclick="simAllSacred(5)">👑 全套神聖 V</button>
+            <button class="btn btn-sm" onclick="simFillEmptyRunesASPD()">💎 空符文全插攻速+4%</button>
+            <button class="btn btn-sm" onclick="simRerollBalainWaste()">🔧 巴萊因洗廢詞條</button>
           </div>
           <div id="equipList"></div>
         </div>
@@ -669,6 +671,25 @@ const SLOT_DEFS = [
   { key: 'belt',     name: '腰帶', baseKind: 'hp',  baseLabel: '腰帶體力',   inhLabel: '超越體力增加%' }
 ];
 
+const QUALITY_OPTIONS = [
+  { key: 'lowest', label: '最低級 (0.8×)', mult: 0.8 },
+  { key: 'low',    label: '低級 (0.9×)',   mult: 0.9 },
+  { key: 'mid',    label: '中級 (1.0×)',   mult: 1.0 },
+  { key: 'high',   label: '高級 (1.1×)',   mult: 1.1 },
+  { key: 'top',    label: '最上級 (1.2×)', mult: 1.2 }
+];
+const QUALITY_MAP = Object.fromEntries(QUALITY_OPTIONS.map(q => [q.key, q]));
+
+// 神聖強化 0~5 階精確係數（+20 / I / II / III 皆經實機驗證；IV / V 依二階等差公差 +0.04 與固有屬性等差推估）
+const SACRED_CONFIG = [
+  { lv: 0, label: '+20 (神聖0)',  baseMult: 3.00, wepInh: 30, armInh: 9.0,  accInh: 60 },
+  { lv: 1, label: '神聖 I',       baseMult: 3.15, wepInh: 38, armInh: 10.2, accInh: 68 },
+  { lv: 2, label: '神聖 II',      baseMult: 3.34, wepInh: 48, armInh: 11.7, accInh: 78 },
+  { lv: 3, label: '神聖 III',     baseMult: 3.57, wepInh: 60, armInh: 13.5, accInh: 90 },
+  { lv: 4, label: '神聖 IV (推)', baseMult: 3.84, wepInh: 74, armInh: 15.6, accInh: 104 },
+  { lv: 5, label: '神聖 V (推)',  baseMult: 4.15, wepInh: 90, armInh: 18.0, accInh: 120 }
+];
+
 const AFFIX_TYPES = [
   { key: 'none',       label: '— 無 / 空 —' },
   { key: 'aspd',       label: '攻擊速度 % 增加' },
@@ -755,21 +776,21 @@ function getBalainRealState() {
     traits: { lightning: 0, berserk: false, low_status: true, note: '截圖時心情0' },
     buffs: makeBaseVillageBuffs(),
     equip: {
-      weapon:   { name: '超越 原始拐杖 II', base: 481388, weaponAs: 2.20, inherent: 48, virtue: 'spirit', gabriel: false,
+      weapon:   { name: '超越 原始拐杖 II', quality: 'top', sacred: 2, base: 481388, weaponAs: 2.20, inherent: 48, virtue: 'spirit', gabriel: false,
                   affixes: [{t:'dodge_proc',v:17},{t:'dr25',v:17},{t:'stamina_red',v:15}], rune: {t:'none',v:0} },
-      helmet:   { name: '超越 加百利頭環 II', base: 163136, inherent: 11.7, virtue: 'devotion', gabriel: true,
+      helmet:   { name: '超越 加百利頭環 II', quality: 'mid', sacred: 2, base: 163136, inherent: 11.7, virtue: 'devotion', gabriel: true,
                   affixes: [{t:'atk_pct',v:24},{t:'aspd',v:12},{t:'none',v:0}], rune: {t:'none',v:0} },
-      armor:    { name: '超越 原始盔甲 III', base: 233881, inherent: 13.5, virtue: 'spirit', gabriel: false,
+      armor:    { name: '超越 原始盔甲 III', quality: 'top', sacred: 3, base: 233881, inherent: 13.5, virtue: 'spirit', gabriel: false,
                   affixes: [{t:'dr25',v:14},{t:'dodge',v:10},{t:'stamina_red',v:11}], rune: {t:'none',v:0} },
-      gloves:   { name: '超越 原始手套 II', base: 148256, inherent: 11.7, virtue: 'devotion', gabriel: false,
+      gloves:   { name: '超越 原始手套 II', quality: 'mid', sacred: 2, base: 148256, inherent: 11.7, virtue: 'devotion', gabriel: false,
                   affixes: [{t:'boss_dmg',v:22},{t:'lifesteal',v:17},{t:'dr25',v:17}], rune: {t:'def_pct',v:12} },
-      boots:    { name: '超越 原始頸甲 II', base: 174497, inherent: 11.7, virtue: 'devotion', gabriel: false,
+      boots:    { name: '超越 原始頸甲 II', quality: 'high', sacred: 2, base: 174497, inherent: 11.7, virtue: 'devotion', gabriel: false,
                   affixes: [{t:'mat_drop',v:10},{t:'aspd',v:10},{t:'dr25',v:17}], rune: {t:'hp_pct',v:16} },
-      necklace: { name: '超越 原始項鍊 II', base: 1519353, inherent: 78, virtue: 'devotion', gabriel: false,
+      necklace: { name: '超越 原始項鍊 II', quality: 'mid', sacred: 2, base: 1519353, inherent: 78, virtue: 'devotion', gabriel: false,
                   affixes: [{t:'dr25',v:16},{t:'dodge',v:9},{t:'mat_drop',v:15}], rune: {t:'none',v:0} },
-      ring:     { name: '超越 原始戒指 II', base: 1823223, inherent: 78, virtue: 'devotion', gabriel: false,
+      ring:     { name: '超越 原始戒指 II', quality: 'top', sacred: 2, base: 1823223, inherent: 78, virtue: 'devotion', gabriel: false,
                   affixes: [{t:'dodge',v:10},{t:'animal_dmg',v:31},{t:'dr25',v:15}], rune: {t:'aspd',v:4} },
-      belt:     { name: '超越 地獄腰帶 II', base: 1385165, inherent: 78, virtue: 'spirit', gabriel: false,
+      belt:     { name: '超越 地獄腰帶 II', quality: 'mid', sacred: 2, base: 1385165, inherent: 78, virtue: 'spirit', gabriel: false,
                   affixes: [{t:'dodge',v:11},{t:'def_pct',v:15},{t:'hp_pct',v:23}], rune: {t:'none',v:0} }
     }
   };
@@ -900,21 +921,21 @@ function getPresets() {
     traits: { lightning: 0, berserk: false, low_status: false, note: '第六感 Lv.5' },
     buffs: estBuffs,
     equip: {
-      weapon:   { name: '超越 極·妙爾尼爾 III', base: 1108313, weaponAs: 2.50, inherent: 60, virtue: 'devotion', gabriel: false,
+      weapon:   { name: '超越 極·妙爾尼爾 III', quality: 'top', sacred: 3, base: 1108313, weaponAs: 2.50, inherent: 60, virtue: 'devotion', gabriel: false,
                   affixes: [{t:'ignore_def',v:33},{t:'thunder_proc',v:22},{t:'atk_pct',v:15}], rune: {t:'demon_dmg',v:18} },
-      helmet:   { name: '超越 加百利頭環 II', base: 146822, inherent: 11.7, virtue: 'devotion', gabriel: true,
+      helmet:   { name: '超越 加百利頭環 II', quality: 'low', sacred: 2, base: 146822, inherent: 11.7, virtue: 'devotion', gabriel: true,
                   affixes: [{t:'atk_pct',v:15},{t:'aspd',v:15},{t:'none',v:0}], rune: {t:'mood_rec',v:3} },
-      armor:    { name: '超越 古代盔甲 II', base: 168168, inherent: 11.7, virtue: 'justice', gabriel: false,
+      armor:    { name: '超越 古代盔甲 II', quality: 'top', sacred: 2, base: 168168, inherent: 11.7, virtue: 'justice', gabriel: false,
                   affixes: [{t:'dodge',v:6},{t:'crit',v:9},{t:'dr25',v:15}], rune: {t:'hunger_rec',v:3} },
-      gloves:   { name: '超越 古代手套 III', base: 133915, inherent: 13.5, virtue: 'justice', gabriel: false,
+      gloves:   { name: '超越 古代手套 III', quality: 'high', sacred: 3, base: 133915, inherent: 13.5, virtue: 'justice', gabriel: false,
                   affixes: [{t:'crit_dmg',v:26},{t:'dodge',v:9},{t:'aspd',v:9}], rune: {t:'hunger_red',v:15} },
-      boots:    { name: '超越 原始頸甲 III', base: 142619, inherent: 13.5, virtue: 'justice', gabriel: false,
+      boots:    { name: '超越 原始頸甲 III', quality: 'low', sacred: 3, base: 142619, inherent: 13.5, virtue: 'justice', gabriel: false,
                   affixes: [{t:'aspd',v:10},{t:'crit',v:8},{t:'move_spd',v:7}], rune: {t:'bonus_dmg',v:5} },
-      necklace: { name: '超越 原始項鍊 II', base: 1300565, inherent: 78, virtue: 'justice', gabriel: false,
+      necklace: { name: '超越 原始項鍊 II', quality: 'lowest', sacred: 2, base: 1300565, inherent: 78, virtue: 'justice', gabriel: false,
                   affixes: [{t:'aspd',v:11},{t:'lifesteal',v:12},{t:'dodge',v:7}], rune: {t:'atk_pct',v:12} },
-      ring:     { name: '超越 原始戒指 II', base: 2113187, inherent: 78, virtue: 'justice', gabriel: false,
+      ring:     { name: '超越 原始戒指 II', quality: 'mid', sacred: 2, base: 2113187, inherent: 78, virtue: 'justice', gabriel: false,
                   affixes: [{t:'dodge',v:11},{t:'crit',v:11},{t:'dr25',v:13}], rune: {t:'stamina_rec',v:1} },
-      belt:     { name: '超越 黃金腰帶 III', base: 1017878, inherent: 90, virtue: 'devotion', gabriel: false,
+      belt:     { name: '超越 黃金腰帶 III', quality: 'high', sacred: 3, base: 1017878, inherent: 90, virtue: 'devotion', gabriel: false,
                   affixes: [{t:'aspd',v:10},{t:'hp_pct',v:12},{t:'crit',v:6}], rune: {t:'none',v:0} }
     }
   };
@@ -947,21 +968,21 @@ function getPresets() {
     traits: { lightning: 5, berserk: false, low_status: true, note: '閃電 Lv.5 (截圖時飢餓0)' },
     buffs: krinasBuffs,
     equip: {
-      weapon:   { name: '超越 原始拐杖 II', base: 813503, weaponAs: 2.20, inherent: 48, virtue: 'justice', gabriel: false,
+      weapon:   { name: '超越 原始拐杖 II', quality: 'top', sacred: 2, base: 813503, weaponAs: 2.20, inherent: 48, virtue: 'justice', gabriel: false,
                   affixes: [{t:'demon_proc',v:10},{t:'demon_dmg',v:20},{t:'aspd',v:6}], rune: {t:'crit_dmg',v:20} },
-      helmet:   { name: '超越 加百利頭環 +20', base: 146529, inherent: 9, virtue: 'justice', gabriel: true,
+      helmet:   { name: '超越 加百利頭環 +20', quality: 'mid', sacred: 0, base: 146529, inherent: 9, virtue: 'justice', gabriel: true,
                   affixes: [{t:'atk_pct',v:25},{t:'aspd',v:13},{t:'none',v:0}], rune: {t:'none',v:0} },
-      armor:    { name: '超越 古代盔甲 +20', base: 100699, inherent: 9, virtue: 'spirit', gabriel: false,
+      armor:    { name: '超越 古代盔甲 +20', quality: 'lowest', sacred: 0, base: 100699, inherent: 9, virtue: 'spirit', gabriel: false,
                   affixes: [{t:'aspd',v:10},{t:'double_gold',v:14},{t:'atk_pct',v:15}], rune: {t:'hunger_rec',v:3} },
-      gloves:   { name: '超越 原始手套 II', base: 177907, inherent: 11.7, virtue: 'justice', gabriel: false,
+      gloves:   { name: '超越 原始手套 II', quality: 'top', sacred: 2, base: 177907, inherent: 11.7, virtue: 'justice', gabriel: false,
                   affixes: [{t:'aspd',v:11},{t:'crit',v:5},{t:'animal_dmg',v:28}], rune: {t:'atk_pct',v:10} },
-      boots:    { name: '超越 古代頸甲 +20', base: 102303, inherent: 9, virtue: 'justice', gabriel: false,
+      boots:    { name: '超越 古代頸甲 +20', quality: 'mid', sacred: 0, base: 102303, inherent: 9, virtue: 'justice', gabriel: false,
                   affixes: [{t:'aspd',v:7},{t:'lifesteal',v:9},{t:'crit',v:9}], rune: {t:'stamina_rec',v:1} },
-      necklace: { name: '超越 古代項鍊 +20', base: 839808, inherent: 60, virtue: 'justice', gabriel: false,
+      necklace: { name: '超越 古代項鍊 +20', quality: 'lowest', sacred: 0, base: 839808, inherent: 60, virtue: 'justice', gabriel: false,
                   affixes: [{t:'aspd',v:6},{t:'mood_red',v:13},{t:'crit_dmg',v:20}], rune: {t:'demon_dmg',v:18} },
-      ring:     { name: '超越 原始戒指 +20', base: 1364688, inherent: 60, virtue: 'spirit', gabriel: false,
+      ring:     { name: '超越 原始戒指 +20', quality: 'mid', sacred: 0, base: 1364688, inherent: 60, virtue: 'spirit', gabriel: false,
                   affixes: [{t:'crit_dmg',v:32},{t:'crit',v:9},{t:'stamina_red',v:7}], rune: {t:'crit',v:3} },
-      belt:     { name: '超越 地獄腰帶 +20', base: 1368576, inherent: 60, virtue: 'spirit', gabriel: false,
+      belt:     { name: '超越 地獄腰帶 +20', quality: 'high', sacred: 0, base: 1368576, inherent: 60, virtue: 'spirit', gabriel: false,
                   affixes: [{t:'crit_dmg',v:22},{t:'dr25',v:15},{t:'lifesteal',v:17}], rune: {t:'mood_rec',v:3} }
     }
   };
@@ -987,21 +1008,21 @@ function getPresets() {
     traits: { lightning: 0, berserk: false, low_status: false, note: '雙重攻擊 Lv.5' },
     buffs: fionaBuffs,
     equip: {
-      weapon:   { name: '超越 原始弓箭 II', base: 469246, weaponAs: 1.80, inherent: 48, virtue: 'justice', gabriel: false,
+      weapon:   { name: '超越 原始弓箭 II', quality: 'high', sacred: 2, base: 469246, weaponAs: 1.80, inherent: 48, virtue: 'justice', gabriel: false,
                   affixes: [{t:'demon_proc',v:12},{t:'mat_drop',v:12},{t:'stamina_red',v:16}], rune: {t:'lifesteal',v:8} },
-      helmet:   { name: '超越 加百利頭環 +20', base: 175835, inherent: 9, virtue: 'justice', gabriel: true,
+      helmet:   { name: '超越 加百利頭環 +20', quality: 'top', sacred: 0, base: 175835, inherent: 9, virtue: 'justice', gabriel: true,
                   affixes: [{t:'atk_pct',v:17},{t:'aspd',v:13},{t:'none',v:0}], rune: {t:'none',v:0} },
-      armor:    { name: '超越 原始盔甲 +20', base: 196538, inherent: 9, virtue: 'justice', gabriel: false,
+      armor:    { name: '超越 原始盔甲 +20', quality: 'top', sacred: 0, base: 196538, inherent: 9, virtue: 'justice', gabriel: false,
                   affixes: [{t:'atk_pct',v:22},{t:'aspd',v:9},{t:'def_pct',v:21}], rune: {t:'boss_dmg',v:18} },
-      gloves:   { name: '超越 原始手套 +20', base: 146480, inherent: 9, virtue: 'justice', gabriel: false,
+      gloves:   { name: '超越 原始手套 +20', quality: 'high', sacred: 0, base: 146480, inherent: 9, virtue: 'justice', gabriel: false,
                   affixes: [{t:'aspd',v:12},{t:'dr25',v:16},{t:'hp_pct',v:16}], rune: {t:'hunger_rec',v:3} },
-      boots:    { name: '超越 古代頸甲 +20', base: 92073, inherent: 9, virtue: 'justice', gabriel: false,
+      boots:    { name: '超越 古代頸甲 +20', quality: 'low', sacred: 0, base: 92073, inherent: 9, virtue: 'justice', gabriel: false,
                   affixes: [{t:'aspd',v:9},{t:'crit',v:7},{t:'crit_dmg',v:27}], rune: {t:'stamina_rec',v:1} },
-      necklace: { name: '超越 古代項鍊 +20', base: 839808, inherent: 60, virtue: 'devotion', gabriel: false,
+      necklace: { name: '超越 古代項鍊 +20', quality: 'lowest', sacred: 0, base: 839808, inherent: 60, virtue: 'devotion', gabriel: false,
                   affixes: [{t:'mood_red',v:6},{t:'aspd',v:6},{t:'hp_pct',v:18}], rune: {t:'bonus_dmg',v:6} },
-      ring:     { name: '超越 古代戒指 +20', base: 1049760, inherent: 60, virtue: 'devotion', gabriel: false,
+      ring:     { name: '超越 古代戒指 +20', quality: 'mid', sacred: 0, base: 1049760, inherent: 60, virtue: 'devotion', gabriel: false,
                   affixes: [{t:'aspd',v:10},{t:'def_pct',v:8},{t:'atk_pct',v:13}], rune: {t:'none',v:0} },
-      belt:     { name: '超越 黃金腰帶 +20', base: 699840, inherent: 60, virtue: 'justice', gabriel: false,
+      belt:     { name: '超越 黃金腰帶 +20', quality: 'low', sacred: 0, base: 699840, inherent: 60, virtue: 'justice', gabriel: false,
                   affixes: [{t:'move_spd',v:6},{t:'boss_dmg',v:30},{t:'aspd',v:7}], rune: {t:'mood_rec',v:3} }
     }
   };
@@ -1042,9 +1063,21 @@ function normalizeBuildData(st) {
   if (st.traits.low_status === undefined) st.traits.low_status = false;
   if (st.traits.note === undefined) st.traits.note = '';
   if (st.equip) {
-    Object.keys(st.equip).forEach(k => {
-      const it = st.equip[k];
-      if (it && it.rune && it.rune.t === 'dmg_taken_up') it.rune.t = 'bonus_dmg';
+    SLOT_DEFS.forEach(sd => {
+      const it = st.equip[sd.key];
+      if (!it) return;
+      if (it.rune && it.rune.t === 'dmg_taken_up') it.rune.t = 'bonus_dmg';
+      if (!it.quality || !QUALITY_MAP[it.quality]) it.quality = 'mid';
+      if (it.sacred === undefined || it.sacred === null || !SACRED_CONFIG[it.sacred]) {
+        const inh = Number(it.inherent) || 0;
+        let bestLv = 0, bestDiff = Infinity;
+        SACRED_CONFIG.forEach(sc => {
+          const ref = sd.baseKind === 'atk' ? sc.wepInh : (sd.baseKind === 'def' ? sc.armInh : sc.accInh);
+          const d = Math.abs(inh - ref);
+          if (d < bestDiff) { bestDiff = d; bestLv = sc.lv; }
+        });
+        it.sacred = bestLv;
+      }
     });
   }
   return st;
@@ -1317,6 +1350,11 @@ function renderEquipList() {
     const runeOpts = AFFIX_TYPES.filter(a => a.key !== 'dodge_proc' && a.key !== 'demon_proc')
       .map(a => `<option value="${a.key}" ${rn.t===a.key?'selected':''}>${a.label}</option>`).join('');
 
+    const curQual = item.quality || 'mid';
+    const curSacred = Number(item.sacred) || 0;
+    const qualOpts = QUALITY_OPTIONS.map(q => `<option value="${q.key}" ${curQual===q.key?'selected':''}>${q.label}</option>`).join('');
+    const sacredOpts = SACRED_CONFIG.map(sc => `<option value="${sc.lv}" ${curSacred===sc.lv?'selected':''}>${sc.label}</option>`).join('');
+
     html += `
       <div class="eq-card">
         <div class="eq-head">
@@ -1325,6 +1363,17 @@ function renderEquipList() {
             <input class="eq-name-input" type="text" value="${escapeHtml(item.name || '')}" onchange="updateEqField('${sd.key}','name',this.value)" />
           </div>
           <select class="eq-virtue-select" onchange="updateEqField('${sd.key}','virtue',this.value)">${virtueOpts}</select>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:7px;">
+          <div class="field">
+            <label>品質 (自動重算白字)</label>
+            <select onchange="changeEqQuality('${sd.key}',this.value)">${qualOpts}</select>
+          </div>
+          <div class="field">
+            <label>神聖強化 (自動算白字+固有%)</label>
+            <select onchange="changeEqSacred('${sd.key}',this.value)">${sacredOpts}</select>
+          </div>
         </div>
 
         <div class="${sd.key==='weapon'?'grid-3 eq-base-grid is-weapon':'grid-2 eq-base-grid'}" style="margin-bottom:7px;">
@@ -1618,9 +1667,84 @@ function setGrade(key, idx) {
   persistActive();
 }
 
+function getUnitBase(item) {
+  if (item._unitBase && item._unitBase > 0) return item._unitBase;
+  const sc = SACRED_CONFIG[Number(item.sacred) || 0] || SACRED_CONFIG[0];
+  const qm = (QUALITY_MAP[item.quality] || QUALITY_MAP.mid).mult;
+  const ub = (Number(item.base) || 0) / (sc.baseMult * qm);
+  item._unitBase = ub;
+  return ub;
+}
+
+function applyEqScale(slot, newQual, newSacredLv) {
+  const sd = SLOT_DEFS.find(s => s.key === slot);
+  const item = state.equip[slot];
+  if (!sd || !item) return;
+  const ub = getUnitBase(item);
+  const qObj = QUALITY_MAP[newQual] || QUALITY_MAP.mid;
+  const scObj = SACRED_CONFIG[Number(newSacredLv) || 0] || SACRED_CONFIG[0];
+  item.quality = qObj.key;
+  item.sacred = scObj.lv;
+  item.base = Math.round(ub * scObj.baseMult * qObj.mult);
+  item.inherent = sd.baseKind === 'atk' ? scObj.wepInh : (sd.baseKind === 'def' ? scObj.armInh : scObj.accInh);
+}
+
+function changeEqQuality(slot, newQual) {
+  const item = state.equip[slot];
+  if (!item) return;
+  const ub = getUnitBase(item);
+  const qObj = QUALITY_MAP[newQual] || QUALITY_MAP.mid;
+  const scObj = SACRED_CONFIG[Number(item.sacred) || 0] || SACRED_CONFIG[0];
+  item.quality = qObj.key;
+  item.base = Math.round(ub * scObj.baseMult * qObj.mult);
+  renderEquipList();
+  renderDashboards();
+  persistActive();
+  showToast(SLOT_DEFS.find(s=>s.key===slot).name + ' 品質改為「' + qObj.label.split(' ')[0] + '」→ ' + fmtNum(item.base));
+}
+
+function changeEqSacred(slot, newLv) {
+  const lv = Number(newLv) || 0;
+  applyEqScale(slot, state.equip[slot].quality || 'mid', lv);
+  const item = state.equip[slot];
+  renderEquipList();
+  renderDashboards();
+  persistActive();
+  showToast(SLOT_DEFS.find(s=>s.key===slot).name + ' 改為 ' + SACRED_CONFIG[lv].label + ' → 白字 ' + fmtNum(item.base) + ' / 固有 ' + item.inherent + '%');
+}
+
+function simAllTopQuality() {
+  SLOT_DEFS.forEach(sd => {
+    const item = state.equip[sd.key];
+    if (!item) return;
+    const ub = getUnitBase(item);
+    const scObj = SACRED_CONFIG[Number(item.sacred) || 0] || SACRED_CONFIG[0];
+    item.quality = 'top';
+    item.base = Math.round(ub * scObj.baseMult * 1.2);
+  });
+  renderEquipList();
+  renderDashboards();
+  persistActive();
+  showToast('已將 8 部位品質全部模擬為「最上級 (1.2×)」！');
+}
+
+function simAllSacred(targetLv) {
+  const lv = Number(targetLv) || 0;
+  SLOT_DEFS.forEach(sd => {
+    const item = state.equip[sd.key];
+    if (!item) return;
+    applyEqScale(sd.key, item.quality || 'mid', lv);
+  });
+  renderEquipList();
+  renderDashboards();
+  persistActive();
+  showToast('已將 8 部位全部模擬為「' + SACRED_CONFIG[lv].label + '」！');
+}
+
 function updateEqField(slot, field, val) {
   if (field === 'base' || field === 'inherent' || field === 'weaponAs') {
     state.equip[slot][field] = Number(val) || 0;
+    if (field === 'base') delete state.equip[slot]._unitBase;
   } else {
     state.equip[slot][field] = val;
   }
@@ -1937,7 +2061,7 @@ function initPWA() {
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('./sw.js')
       .then(() => {
-        statusEl.textContent = isStandalone ? '獨立 App 模式 v1.6 • 離線就緒' : 'PWA 離線快取就緒 v1.6';
+        statusEl.textContent = isStandalone ? '獨立 App 模式 v1.7 • 離線就緒' : 'PWA 離線快取就緒 v1.7';
         infoBox.innerHTML = lines.concat('✅ 離線快取 Service Worker 已啟用（飛航模式也能開）').join('<br>');
       })
       .catch(() => {
