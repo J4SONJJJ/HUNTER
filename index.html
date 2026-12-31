@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#14100e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="獵魔模擬器" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>獵魔村物語｜獵人配裝與面板模擬器</title>
+  <style>
+    :root {
+      --bg: #14100e;
+      --bg2: #1c1613;
+      --card: #241c18;
+      --card2: #2d231e;
+      --border: #59442d;
+      --border-gold: #c99e44;
+      --gold: #f0c965;
+      --gold-dim: #b89443;
+      --text: #f3ece2;
+      --text-dim: #a99b8d;
+      --green: #34d399;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --amber: #fbbf24;
+      --amber-bg: rgba(245, 158, 11, 0.16);
+      --red: #f87171;
+      --red-bg: rgba(239, 68, 68, 0.16);
+      --blue: #60a5fa;
+      --blue-bg: rgba(59, 130, 246, 0.16);
+      --purple: #c084fc;
+      --purple-bg: rgba(168, 85, 247, 0.16);
+      --cyan: #38bdf8;
+      --radius: 12px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.45;
+      overscroll-behavior-y: none;
+    }
+
+    body {
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(74px + env(safe-area-inset-bottom));
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky; top: 0; z-index: 40;
+      background: linear-gradient(180deg, #1e1714 0%, #16110f 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand img { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border-gold); flex-shrink: 0; }
+    .brand-title { font-weight: 800; font-size: 15px; color: var(--gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 11px; color: var(--text-dim); }
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    /* Pills / Badges */
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11px; font-weight: 700; padding: 2px 8px;
+      border-radius: 999px; border: 1px solid transparent; white-space: nowrap;
+    }
+    .badge-ok { color: var(--green); background: var(--green-bg); border-color: rgba(52,211,153,0.35); }
+    .badge-warn { color: var(--amber); background: var(--amber-bg); border-color: rgba(251,191,36,0.35); }
+    .badge-err { color: var(--red); background: var(--red-bg); border-color: rgba(248,113,113,0.35); }
+    .badge-info { color: var(--cyan); background: var(--blue-bg); border-color: rgba(56,189,248,0.35); }
+    .badge-purple { color: var(--purple); background: var(--purple-bg); border-color: rgba(192,132,252,0.35); }
+
+    /* Mobile Sticky Summary Strip */
+    .mobile-summary {
+      position: sticky; top: 53px; z-index: 35;
+      background: #1b1512f2;
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-gold);
+      padding: 8px 12px;
+    }
+    .ms-row {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+    }
+    .ms-cell {
+      background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+      padding: 4px 6px; text-align: center;
+    }
+    .ms-label { font-size: 10px; color: var(--text-dim); }
+    .ms-val { font-family: var(--mono); font-weight: 800; font-size: 12px; color: var(--text); }
+    .ms-toggle {
+      margin-top: 6px; width: 100%; background: transparent; border: none;
+      color: var(--gold); font-size: 11px; font-weight: 700; cursor: pointer; padding: 2px;
+    }
+    .ms-extra { display: none; margin-top: 6px; }
+    .ms-extra.open { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+
+    /* Main Layout */
+    .container {
+      max-width: 1280px; margin: 0 auto; padding: 12px;
+      display: grid; grid-template-columns: 1fr; gap: 14px;
+    }
+    @media (min-width: 980px) {
+      body { padding-bottom: 24px; }
+      .mobile-summary { display: none; }
+      .bottom-nav { display: none !important; }
+      .container { grid-template-columns: minmax(0, 1fr) 390px; align-items: start; }
+      .desktop-sidebar { position: sticky; top: 66px; max-height: calc(100vh - 80px); overflow-y: auto; }
+    }
+    @media (max-width: 979px) {
+      .desktop-sidebar { display: none; }
+    }
+
+    /* Desktop Tabs */
+    .desktop-tabs {
+      display: none; gap: 8px; margin-bottom: 12px; flex-wrap: wrap;
+    }
+    @media (min-width: 980px) { .desktop-tabs { display: flex; } }
+    .tab-btn {
+      background: var(--card); color: var(--text-dim); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .tab-btn.active {
+      background: linear-gradient(180deg, #4b361a, #322310);
+      color: var(--gold); border-color: var(--border-gold);
+    }
+
+    /* Bottom Nav for Mobile */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
+      background: #181210f8; backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+    }
+    .bnav-btn {
+      background: transparent; border: 1px solid transparent; border-radius: 10px;
+      color: var(--text-dim); padding: 6px 2px; font-size: 11px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer;
+    }
+    .bnav-btn .ico { font-size: 16px; line-height: 1; }
+    .bnav-btn.active {
+      background: rgba(201, 158, 68, 0.16); color: var(--gold); border-color: rgba(201, 158, 68, 0.45);
+    }
+
+    /* Cards & Sections */
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 12px; margin-bottom: 12px;
+    }
+    .card-gold { border-color: var(--border-gold); background: linear-gradient(180deg, #281f1a, #1e1714); }
+    .sec-title {
+      font-size: 14px; font-weight: 800; color: var(--gold);
+      margin: 0 0 10px 0; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .sec-sub { font-size: 11px; color: var(--text-dim); font-weight: 400; }
+
+    /* Buttons */
+    .btn {
+      background: var(--card2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 11px; font-size: 12px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      transition: transform 0.08s ease, border-color 0.15s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-gold {
+      background: linear-gradient(180deg, #8e6b27, #614716);
+      border-color: var(--gold); color: #fff7e0;
+    }
+    .btn-emerald {
+      background: rgba(16, 185, 129, 0.2); border-color: #10b981; color: #a7f3d0;
+    }
+    .btn-blue {
+      background: rgba(59, 130, 246, 0.2); border-color: #3b82f6; color: #bfdbfe;
+    }
+    .btn-red {
+      background: rgba(239, 68, 68, 0.18); border-color: #ef4444; color: #fecaca;
+    }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    /* Form Controls */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    @media (max-width: 520px) { .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 11px; color: var(--text-dim); font-weight: 600; }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%; background: #16110e; color: var(--text);
+      border: 1px solid #4d3b29; border-radius: 8px;
+      padding: 7px 9px; font-size: 13px; font-family: var(--font);
+      outline: none;
+    }
+    input[type="number"] { font-family: var(--mono); }
+    input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+    .chk-row {
+      display: flex; align-items: center; gap: 7px; font-size: 12px; cursor: pointer;
+      padding: 5px 8px; background: #18120f; border: 1px solid #443424; border-radius: 8px;
+    }
+    .chk-row input { width: 16px; height: 16px; accent-color: var(--gold); }
+
+    /* Stat Grade Color Buttons */
+    .grade-row {
+      display: grid; grid-template-columns: 76px repeat(4, 1fr); gap: 5px; align-items: center;
+      margin-bottom: 6px;
+    }
+    .grade-name { font-size: 12px; font-weight: 700; color: var(--text); }
+    .gbtn {
+      padding: 5px 2px; border-radius: 7px; font-size: 11px; font-weight: 800;
+      border: 1px solid #3f3124; background: #17120f; color: #8c7f72; cursor: pointer; text-align: center;
+    }
+    .gbtn.sel-0 { background: #3f3f46; border-color: #d4d4d8; color: #fff; }
+    .gbtn.sel-1 { background: #1d4ed8; border-color: #93c5fd; color: #fff; }
+    .gbtn.sel-2 { background: #c2410c; border-color: #fdba74; color: #fff; }
+    .gbtn.sel-3 { background: #7e22ce; border-color: #e9d5ff; color: #fff; }
+
+    /* Equipment Slot Card */
+    .eq-card {
+      background: #1d1613; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px; margin-bottom: 10px;
+    }
+    .eq-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px dashed #433324;
+    }
+    .eq-slot-title { font-weight: 800; color: var(--gold); font-size: 13px; display: flex; align-items: center; gap: 6px; }
+    .affix-row {
+      display: grid; grid-template-columns: minmax(0, 1fr) 74px; gap: 6px; margin-bottom: 5px;
+    }
+    .rune-box {
+      margin-top: 6px; padding: 7px; border-radius: 8px;
+      background: rgba(168, 85, 247, 0.08); border: 1px dashed rgba(192, 132, 252, 0.45);
+    }
+    .rune-box.empty {
+      background: rgba(245, 158, 11, 0.08); border-color: rgba(251, 191, 36, 0.55);
+    }
+    .rune-title { font-size: 11px; font-weight: 700; margin-bottom: 5px; display: flex; justify-content: space-between; }
+
+    /* Stat Dashboard */
+    .stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-bottom: 10px; }
+    .stat-box {
+      background: #17120f; border: 1px solid #453526; border-radius: 9px; padding: 8px 9px;
+    }
+    .stat-box.wide { grid-column: span 2; }
+    .st-lbl { font-size: 11px; color: var(--text-dim); display: flex; justify-content: space-between; align-items: center; }
+    .st-num { font-family: var(--mono); font-size: 16px; font-weight: 800; color: var(--text); margin-top: 2px; }
+    .st-sub { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+    .bar-bg { width: 100%; height: 6px; background: #2d231c; border-radius: 99px; overflow: hidden; margin-top: 5px; }
+    .bar-fill { height: 100%; border-radius: 99px; transition: width 0.2s; }
+
+    /* Diagnostics */
+    .diag-item {
+      padding: 8px 10px; border-radius: 8px; font-size: 12px; margin-bottom: 6px;
+      border-left: 3px solid transparent;
+    }
+    .diag-err { background: var(--red-bg); border-left-color: var(--red); color: #fecaca; }
+    .diag-warn { background: var(--amber-bg); border-left-color: var(--amber); color: #fef3c7; }
+    .diag-ok { background: var(--green-bg); border-left-color: var(--green); color: #d1fae5; }
+    .diag-info { background: var(--blue-bg); border-left-color: var(--cyan); color: #e0f2fe; }
+
+    /* Virtue Pills */
+    .virtue-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .v-pill {
+      padding: 5px 9px; border-radius: 8px; font-size: 11px; font-weight: 700;
+      background: #17120f; border: 1px solid #473626;
+    }
+    .v-pill.active { border-color: var(--gold); background: rgba(240, 201, 101, 0.14); color: var(--gold); }
+
+    /* Compare Table */
+    .cmp-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .cmp-table th, .cmp-table td {
+      padding: 7px 6px; border-bottom: 1px solid #3d2e20; text-align: right;
+    }
+    .cmp-table th:first-child, .cmp-table td:first-child { text-align: left; color: var(--text-dim); }
+    .cmp-table td { font-family: var(--mono); font-weight: 700; }
+    .delta-up { color: var(--green); }
+    .delta-dn { color: var(--red); }
+
+    /* Tab Panels */
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 82px; left: 50%; transform: translateX(-50%);
+      background: #2f241c; border: 1px solid var(--gold); color: var(--gold);
+      padding: 8px 16px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.6); z-index: 100; opacity: 0; pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
+
+    .divider { height: 1px; background: #3f3023; margin: 10px 0; }
+    .preset-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+    .preset-scroll .btn { white-space: nowrap; flex-shrink: 0; }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="brand">
+      <img src="./icon-192.png" alt="icon" onerror="this.style.display='none'" />
+      <div>
+        <div class="brand-title">獵魔村物語｜配裝模擬器</div>
+        <div class="brand-sub" id="pwaStatusText">離線 PWA 版 • 實機公式校準</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-gold btn-sm" id="installPwaBtn" style="display:none;">📲 安裝App</button>
+      <button class="btn btn-sm" onclick="quickSavePrompt()">💾 存檔</button>
+    </div>
+  </header>
+
+  <!-- Mobile Sticky Summary -->
+  <div class="mobile-summary" id="mobileSummary">
+    <div class="ms-row">
+      <div class="ms-cell"><div class="ms-label">真實攻速</div><div class="ms-val" id="ms-aspd">-</div></div>
+      <div class="ms-cell"><div class="ms-label">體力</div><div class="ms-val" id="ms-hp">-</div></div>
+      <div class="ms-cell"><div class="ms-label">防禦力</div><div class="ms-val" id="ms-def">-</div></div>
+      <div class="ms-cell"><div class="ms-label">閃避(裝)</div><div class="ms-val" id="ms-dodge">-</div></div>
+    </div>
+    <div class="ms-extra" id="msExtra">
+      <div class="ms-cell"><div class="ms-label">攻擊力</div><div class="ms-val" id="ms-atk">-</div></div>
+      <div class="ms-cell"><div class="ms-label">每秒攻擊</div><div class="ms-val" id="ms-dps">-</div></div>
+      <div class="ms-cell"><div class="ms-label">減傷25%機率</div><div class="ms-val" id="ms-dr25">-</div></div>
+      <div class="ms-cell"><div class="ms-label">致命 / 吸血</div><div class="ms-val" id="ms-cls">-</div></div>
+    </div>
+    <button class="ms-toggle" id="msToggleBtn" onclick="toggleMobileExtra()">▼ 展開更多即時面板</button>
+  </div>
+
+  <!-- Main Content -->
+  <div class="container">
+    <div class="left-col">
+      <!-- Presets Bar -->
+      <div class="card card-gold" style="padding:10px 12px;">
+        <div class="sec-title" style="margin-bottom:6px;">
+          <span>⚡ 一鍵載入範本</span>
+          <span class="sec-sub">可直接改詞條試算</span>
+        </div>
+        <div class="preset-scroll">
+          <button class="btn btn-gold btn-sm" onclick="loadPreset('balain_real')">🛡️ 巴萊因 (實機8件)</button>
+          <button class="btn btn-emerald btn-sm" onclick="loadPreset('balain_runes')">💎 巴萊因 (空符文全攻速)</button>
+          <button class="btn btn-blue btn-sm" onclick="loadPreset('balain_reroll')">🔥 巴萊因 (洗廢詞條改造)</button>
+          <button class="btn btn-sm" onclick="loadPreset('dl_bis')">👑 畢業黑暗領主</button>
+          <button class="btn btn-sm" onclick="loadPreset('inquisitor')">🔨 審判官 (艾斯特向)</button>
+          <button class="btn btn-sm" onclick="loadPreset('conjurer')">🔮 魔咒師 (克利納斯向)</button>
+          <button class="btn btn-sm" onclick="loadPreset('archer')">🏹 鳳凰特弓 (皮奧娜向)</button>
+        </div>
+      </div>
+
+      <!-- Desktop Tabs -->
+      <div class="desktop-tabs">
+        <button class="tab-btn active" data-tab="equip" onclick="switchTab('equip')">1. 8部位裝備與符文</button>
+        <button class="tab-btn" data-tab="char" onclick="switchTab('char')">2. 角色 / 資質 / 秘法 / Buff</button>
+        <button class="tab-btn" data-tab="panel" onclick="switchTab('panel')">3. 完整面板與真0.25驗算</button>
+        <button class="tab-btn" data-tab="saves" onclick="switchTab('saves')">4. 存檔 / 方案對比 / 備份</button>
+      </div>
+
+      <!-- TAB 1: Equipment -->
+      <section class="panel active" id="tab-equip">
+        <div class="card">
+          <div class="sec-title">
+            <span>⚔️ 8部位裝備與獨立符文槽</span>
+            <span class="badge badge-warn" id="emptyRuneBadge">空符文槽: 0</span>
+          </div>
+          <div class="btn-row" style="margin-bottom:10px;">
+            <button class="btn btn-gold btn-sm" onclick="loadPreset('balain_real')">恢復巴萊因實機裝備</button>
+            <button class="btn btn-emerald btn-sm" onclick="simFillEmptyRunesASPD()">空符文全插攻速 +4%</button>
+            <button class="btn btn-blue btn-sm" onclick="simRerollBalainWaste()">洗掉廢詞條改攻速/防禦</button>
+          </div>
+          <div id="equipList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: Character & Buffs -->
+      <section class="panel" id="tab-char">
+        <div class="card">
+          <div class="sec-title"><span>🧙 角色基本設定</span></div>
+          <div class="grid-2">
+            <div class="field">
+              <label>獵人名稱</label>
+              <input type="text" id="c_name" oninput="onCharChange()" />
+            </div>
+            <div class="field">
+              <label>三轉職業</label>
+              <select id="c_class" onchange="onClassChange()">
+                <option value="darklord">黑暗領主 (暴雪主坦)</option>
+                <option value="conjurer">魔咒師 (火球後排)</option>
+                <option value="inquisitor">審判官 (聖騎單刷)</option>
+                <option value="archer">鳳凰特弓 (黑弓打王)</option>
+                <option value="duelist">決鬥者 (狂戰士)</option>
+                <option value="dragonknight">龍騎士 (暗黑騎士)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>獵人品階</label>
+              <select id="c_tier" onchange="onCharChange()">
+                <option value="L">傳說 (L) 攻防體 +6%</option>
+                <option value="H">英雄 (H) 攻防體 +4%</option>
+                <option value="S">超稀有 (S) 攻體 +2%</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>個性 (影響攻速/減傷/閃避/致命)</label>
+              <select id="c_personality" onchange="onCharChange()">
+                <option value="heroic">英雄心態 (攻速+7% 攻防體+7%)</option>
+                <option value="indestructible">金剛不壞 (承傷-10%)</option>
+                <option value="swift">快手 (攻速+10%)</option>
+                <option value="agile">靈敏 (閃避+3%)</option>
+                <option value="wise">睿智 (致命+3%)</option>
+                <option value="cheater">老千 (攻擊+10%)</option>
+                <option value="slowpoke">慢半拍 (閃避-3%)</option>
+                <option value="sluggish">遲鈍 (攻速-10%)</option>
+                <option value="neutral">中性/無戰鬥加成 (路人甲/倔強/微笑等)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="sec-title"><span>🎨 獵人資質顏色</span><span class="sec-sub">白 / 藍 / 橘 / 紫</span></div>
+          <div id="gradeGrid"></div>
+        </div>
+
+        <div class="card">
+          <div class="sec-title"><span>📖 秘法與特性</span></div>
+          <div class="grid-3">
+            <div class="field">
+              <label>圖書館秘法：攻速 % (0~10)</label>
+              <input type="number" id="m_aspd" min="0" max="10" step="1" oninput="onCharChange()" />
+            </div>
+            <div class="field">
+              <label>圖書館秘法：閃避 % (0~10)</label>
+              <input type="number" id="m_dodge" min="0" max="10" step="1" oninput="onCharChange()" />
+            </div>
+            <div class="field">
+              <label>圖書館秘法：致命 % (0~10)</label>
+              <input type="number" id="m_crit" min="0" max="10" step="1" oninput="onCharChange()" />
+            </div>
+            <div class="field">
+              <label>特性：閃電等級 (Lv.0~5)</label>
+              <select id="t_lightning" onchange="onCharChange()">
+                <option value="0">Lv.0 (+0% 攻速)</option>
+                <option value="1">Lv.1 (+1.2% 攻速)</option>
+                <option value="2">Lv.2 (+2.4% 攻速)</option>
+                <option value="3">Lv.3 (+3.6% 攻速)</option>
+                <option value="4">Lv.4 (+4.8% 攻速)</option>
+                <option value="5">Lv.5 (+6.0% 攻速)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>狂戰士特性：狂暴</label>
+              <label class="chk-row"><input type="checkbox" id="t_berserk" onchange="onCharChange()" /> 開啟狂暴 (+40%攻速)</label>
+            </div>
+            <div class="field">
+              <label>地下副本通關加成 (%)</label>
+              <input type="number" id="b_dungeon" min="0" max="500" step="0.5" oninput="onCharChange()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="sec-title"><span>🏰 公會 / 建築 / 時裝 / 寵物 / 騎寵 / 刻印</span><span class="sec-sub">已預填你的村莊實機數值</span></div>
+          <div class="grid-3">
+            <div class="field"><label>公會 攻/防/體 %</label><input type="number" id="b_guild_main" step="1" oninput="onCharChange()" /></div>
+            <div class="field"><label>公會 攻速 %</label><input type="number" id="b_guild_aspd" step="1" oninput="onCharChange()" /></div>
+            <div class="field"><label>公會 致命 %</label><input type="number" id="b_guild_crit" step="1" oninput="onCharChange()" /></div>
+            <div class="field"><label>公會 閃避 %</label><input type="number" id="b_guild_dodge" step="1" oninput="onCharChange()" /></div>
+            <div class="field"><label>建築+圖鑑+文物 攻擊%</label><input type="number" id="b_ext_atk" step="0.1" oninput="onCharChange()" /></div>
+            <div class="field"><label>建築+圖鑑+文物 防禦%</label><input type="number" id="b_ext_def" step="0.1" oninput="onCharChange()" /></div>
+            <div class="field"><label>建築+圖鑑+文物+時裝+騎寵 體力%</label><input type="number" id="b_ext_hp" step="0.1" oninput="onCharChange()" /></div>
+            <div class="field"><label>建築+文物 爆傷%</label><input type="number" id="b_ext_cdmg" step="0.1" oninput="onCharChange()" /></div>
+            <div class="field"><label>圖鑑 致命%</label><input type="number" id="b_ext_crit" step="0.1" oninput="onCharChange()" /></div>
+            <div class="field"><label>寵物 攻擊%</label><input type="number" id="b_pet_atk" step="0.5" oninput="onCharChange()" /></div>
+            <div class="field"><label>寵物 防禦%</label><input type="number" id="b_pet_def" step="0.5" oninput="onCharChange()" /></div>
+            <div class="field"><label>寵物 吸血%</label><input type="number" id="b_pet_ls" step="0.5" oninput="onCharChange()" /></div>
+            <div class="field"><label>時裝/翅膀 減傷%</label><input type="number" id="b_costume_dr" step="0.5" oninput="onCharChange()" /></div>
+            <div class="field"><label>騎寵 減傷%</label><input type="number" id="b_mount_dr" step="0.5" oninput="onCharChange()" /></div>
+            <div class="field"><label>騎寵 獨立閃避%</label><input type="number" id="b_mount_dodge" step="0.5" oninput="onCharChange()" /></div>
+            <div class="field"><label>鞋子基本防禦刻印%</label><input type="number" id="b_shoe_engrave" step="0.5" oninput="onCharChange()" /></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: Full Stats & Verifier (also mirrored in Desktop Sidebar) -->
+      <section class="panel" id="tab-panel">
+        <div id="mobileDashboardMount"></div>
+        <div class="card">
+          <div class="sec-title"><span>🎯 實機「真 0.25 滿速」驗算器</span></div>
+          <p style="font-size:12px;color:var(--text-dim);margin:0 0 8px 0;">直接輸入遊戲主面板上的「攻擊力」與「每秒攻擊力」，精準算出小數點後四位，抓出四捨五入的假滿速。</p>
+          <div class="grid-2">
+            <div class="field"><label>遊戲面板：攻擊力</label><input type="number" id="v_atk" value="2007294" oninput="calcRealVerifier()" /></div>
+            <div class="field"><label>遊戲面板：每秒攻擊力</label><input type="number" id="v_dps" value="1382434" oninput="calcRealVerifier()" /></div>
+          </div>
+          <div id="verifierResult" style="margin-top:8px;"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: Saves, Compare & Backup -->
+      <section class="panel" id="tab-saves">
+        <div class="card">
+          <div class="sec-title"><span>💾 我的存檔方案</span><span class="sec-sub">儲存於本機裝置</span></div>
+          <div class="affix-row" style="margin-bottom:8px;">
+            <input type="text" id="saveNameInput" placeholder="輸入方案名稱（如：巴萊因改造版）" />
+            <button class="btn btn-gold" onclick="saveCurrentBuild()">儲存</button>
+          </div>
+          <div id="savedList"></div>
+        </div>
+
+        <div class="card">
+          <div class="sec-title"><span>⚖️ 兩組方案並排對比</span><span class="sec-sub">綠色 = B 較優</span></div>
+          <div class="grid-2" style="margin-bottom:8px;">
+            <div class="field"><label>方案 A（基準）</label><select id="cmpA" onchange="renderCompare()"></select></div>
+            <div class="field"><label>方案 B（比較）</label><select id="cmpB" onchange="renderCompare()"></select></div>
+          </div>
+          <div id="compareOut"></div>
+        </div>
+
+        <div class="card">
+          <div class="sec-title"><span>📦 JSON 匯出 / 匯入備份</span></div>
+          <div class="btn-row" style="margin-bottom:8px;">
+            <button class="btn btn-blue btn-sm" onclick="exportJSON(false)">複製目前配裝 JSON</button>
+            <button class="btn btn-emerald btn-sm" onclick="exportJSON(true)">下載全部存檔 (.json)</button>
+            <button class="btn btn-sm" onclick="importJSON()">從下方文字框匯入</button>
+          </div>
+          <textarea id="jsonBox" rows="4" placeholder="貼上先前備份的 JSON 文字後，按「從下方文字框匯入」"></textarea>
+        </div>
+
+        <div class="card">
+          <div class="sec-title"><span>📱 PWA 離線狀態</span></div>
+          <div id="pwaInfoBox" style="font-size:12px;color:var(--text-dim);"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Desktop Sticky Right Sidebar -->
+    <aside class="desktop-sidebar" id="desktopSidebar"></aside>
+  </div>
+
+  <!-- Bottom Navigation (Mobile) -->
+  <nav class="bottom-nav">
+    <button class="bnav-btn active" data-tab="equip" onclick="switchTab('equip')"><span class="ico">⚔️</span><span>裝備符文</span></button>
+    <button class="bnav-btn" data-tab="char" onclick="switchTab('char')"><span class="ico">🧙</span><span>角色秘法</span></button>
+    <button class="bnav-btn" data-tab="panel" onclick="switchTab('panel')"><span class="ico">📊</span><span>面板健檢</span></button>
+    <button class="bnav-btn" data-tab="saves" onclick="switchTab('saves')"><span class="ico">💾</span><span>存檔對比</span></button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+// ======================== DATA DEFINITIONS ========================
+const CLASS_CONFIG = {
+  darklord:     { name: '黑暗領主', role: 'tank',  baseHp: 115700, baseAtk: 55320, baseDef: 117200, baseCrit: 7, baseDodge: 6, defWeaponAs: 2.20, targetAs: 0.25 },
+  conjurer:     { name: '魔咒師',   role: 'dps',   baseHp: 115700, baseAtk: 55320, baseDef: 117200, baseCrit: 7, baseDodge: 6, defWeaponAs: 2.20, targetAs: 0.25 },
+  inquisitor:   { name: '審判官',   role: 'bruiser', baseHp: 132000, baseAtk: 58000, baseDef: 135000, baseCrit: 7, baseDodge: 3, defWeaponAs: 2.30, targetAs: 0.25 },
+  archer:       { name: '鳳凰特弓', role: 'boss',  baseHp: 108000, baseAtk: 60000, baseDef: 105000, baseCrit: 8, baseDodge: 5, defWeaponAs: 2.10, targetAs: 0.25 },
+  duelist:      { name: '決鬥者',   role: 'dps',   baseHp: 128000, baseAtk: 63000, baseDef: 112000, baseCrit: 7, baseDodge: 3, defWeaponAs: 2.00, targetAs: 0.25 },
+  dragonknight: { name: '龍騎士',   role: 'dps',   baseHp: 125000, baseAtk: 61000, baseDef: 124000, baseCrit: 7, baseDodge: 4, defWeaponAs: 2.15, targetAs: 0.25 }
+};
+
+const PERSONALITY_MAP = {
+  heroic:         { label: '英雄心態', aspd: 7,  atk: 7, def: 7, hp: 7, dr: 0, dodge: 0, crit: 0 },
+  indestructible: { label: '金剛不壞', aspd: 0,  atk: 0, def: 0, hp: 0, dr: 10, dodge: 0, crit: 0 },
+  swift:          { label: '快手',     aspd: 10, atk: 0, def: 0, hp: 0, dr: 0, dodge: 0, crit: 0 },
+  agile:          { label: '靈敏',     aspd: 0,  atk: 0, def: 0, hp: 0, dr: 0, dodge: 3, crit: 0 },
+  wise:           { label: '睿智',     aspd: 0,  atk: 0, def: 0, hp: 0, dr: 0, dodge: 0, crit: 3 },
+  cheater:        { label: '老千',     aspd: 0,  atk: 10, def: 0, hp: 0, dr: 0, dodge: 0, crit: 0 },
+  slowpoke:       { label: '慢半拍',   aspd: 0,  atk: 0, def: 0, hp: 0, dr: 0, dodge: -3, crit: 0 },
+  sluggish:       { label: '遲鈍',     aspd: -10, atk: 0, def: 0, hp: 0, dr: 0, dodge: 0, crit: 0 },
+  neutral:        { label: '中性個性', aspd: 0,  atk: 0, def: 0, hp: 0, dr: 0, dodge: 0, crit: 0 }
+};
+
+const GRADE_DEFS = [
+  { key: 'hp',    label: '體力',     vals: [0, 10, 20, 30], unit: '%' },
+  { key: 'atk',   label: '攻擊力',   vals: [0, 10, 20, 30], unit: '%' },
+  { key: 'def',   label: '防禦力',   vals: [0, 10, 20, 30], unit: '%' },
+  { key: 'crit',  label: '致命一擊', vals: [0, 2, 4, 6],    unit: '%' },
+  { key: 'aspd',  label: '攻擊速度', vals: [0, 10, 20, 30], unit: '%' },
+  { key: 'dodge', label: '閃避率',   vals: [0, 2, 4, 6],    unit: '%' }
+];
+const GRADE_LABELS = ['白', '藍', '橘', '紫'];
+
+const SLOT_DEFS = [
+  { key: 'weapon',   name: '武器', baseKind: 'atk', baseLabel: '武器攻擊力', inhLabel: '超越整體傷害%' },
+  { key: 'helmet',   name: '頭盔', baseKind: 'def', baseLabel: '頭盔防禦力', inhLabel: '超越受到傷害減少%' },
+  { key: 'armor',    name: '盔甲', baseKind: 'def', baseLabel: '盔甲防禦力', inhLabel: '超越受到傷害減少%' },
+  { key: 'gloves',   name: '手套', baseKind: 'def', baseLabel: '手套防禦力', inhLabel: '超越受到傷害減少%' },
+  { key: 'boots',    name: '鞋子', baseKind: 'def', baseLabel: '鞋子防禦力', inhLabel: '超越受到傷害減少%' },
+  { key: 'necklace', name: '項鍊', baseKind: 'hp',  baseLabel: '項鍊體力',   inhLabel: '超越體力增加%' },
+  { key: 'ring',     name: '戒指', baseKind: 'hp',  baseLabel: '戒指體力',   inhLabel: '超越體力增加%' },
+  { key: 'belt',     name: '腰帶', baseKind: 'hp',  baseLabel: '腰帶體力',   inhLabel: '超越體力增加%' }
+];
+
+const AFFIX_TYPES = [
+  { key: 'none',       label: '— 無 / 空 —' },
+  { key: 'aspd',       label: '攻擊速度 % 增加' },
+  { key: 'dodge',      label: '閃避率 % 增加' },
+  { key: 'dr25',       label: '% 概率受到的傷害減少25%' },
+  { key: 'def_pct',    label: '全體防禦力 % 增加' },
+  { key: 'hp_pct',     label: '體力 % 增加' },
+  { key: 'lifesteal',  label: '傷害的 % 吸血' },
+  { key: 'atk_pct',    label: '全體攻擊力 % 增加' },
+  { key: 'crit',       label: '致命攻擊率 % 增加' },
+  { key: 'crit_dmg',   label: '致命攻擊傷害量 % 增加' },
+  { key: 'demon_dmg',  label: '惡魔類 % 傷害增加' },
+  { key: 'boss_dmg',   label: 'BOSS類 % 傷害增加' },
+  { key: 'dodge_proc', label: '武器：道奇觸發 %' },
+  { key: 'demon_proc', label: '武器：變身大惡魔 %' },
+  { key: 'animal_dmg', label: '動物類 % 傷害 (廢詞)' },
+  { key: 'undead_dmg', label: '不死生物 % 傷害 (廢詞)' },
+  { key: 'primate_dmg',label: '靈長類 % 傷害 (廢詞)' },
+  { key: 'mat_drop',   label: '% 概率獲得材料 (廢詞)' },
+  { key: 'exp_up',     label: '獲得經驗值 % (廢詞)' },
+  { key: 'stamina_red',label: '精氣消耗量 % 減少' }
+];
+
+const VIRTUE_OPTIONS = [
+  { key: 'none',      label: '無美德' },
+  { key: 'devotion',  label: '獻身 (無敵1秒)' },
+  { key: 'spirit',    label: '靈性 (瀕死回血25%)' },
+  { key: 'justice',   label: '正義 (對怪傷+10/20/30%)' },
+  { key: 'mercy',     label: '慈悲 (低血攻擊+50%)' },
+  { key: 'honor',     label: '名譽 (PvP減傷)' }
+];
+
+const STORAGE_KEY = 'eht_pwa_saves_v1';
+const ACTIVE_KEY = 'eht_pwa_current_v1';
+
+// ======================== PRESETS ========================
+function makeBaseVillageBuffs() {
+  return {
+    dungeon: 55.0,
+    guild_main: 15,
+    guild_aspd: 5,
+    guild_crit: 5,
+    guild_dodge: 0,
+    ext_atk: 28.7,   // 建築19.1 + 圖鑑6.6 + 文物3.0
+    ext_def: 23.35,  // 建築18.35 + 圖鑑1.0 + 文物4.0
+    ext_hp: 43.45,   // 建築19.85 + 時裝4 + 圖鑑7.6 + 文物8 + 騎寵4
+    ext_cdmg: 21.35, // 建築16.85 + 文物4.5
+    ext_crit: 1.0,   // 圖鑑1.0
+    pet_atk: 6,
+    pet_def: 6,
+    pet_ls: 10,
+    costume_dr: 3,
+    mount_dr: 2,
+    mount_dodge: 8,
+    shoe_engrave: 7
+  };
+}
+
+function getBalainRealState() {
+  return {
+    name: '英雄心態 巴萊因',
+    cls: 'darklord',
+    tier: 'H',
+    personality: 'heroic',
+    grades: { hp: 2, atk: 2, def: 1, crit: 2, aspd: 0, dodge: 1 },
+    secret: { aspd: 0, dodge: 0, crit: 0 },
+    traits: { lightning: 0, berserk: false },
+    buffs: makeBaseVillageBuffs(),
+    equip: {
+      weapon:   { name: '超越 原始拐杖 II', base: 481388, weaponAs: 2.20, inherent: 48, virtue: 'spirit', gabriel: false,
+                  affixes: [{t:'dodge_proc',v:17},{t:'dr25',v:17},{t:'stamina_red',v:15}], rune: {t:'none',v:0} },
+      helmet:   { name: '超越 加百利頭環 II', base: 163136, inherent: 11.7, virtue: 'devotion', gabriel: true,
+                  affixes: [{t:'atk_pct',v:24},{t:'aspd',v:12},{t:'none',v:0}], rune: {t:'none',v:0} },
+      armor:    { name: '超越 原始盔甲 III', base: 233881, inherent: 13.5, virtue: 'spirit', gabriel: false,
+                  affixes: [{t:'dr25',v:14},{t:'dodge',v:10},{t:'stamina_red',v:11}], rune: {t:'none',v:0} },
+      gloves:   { name: '超越 原始手套 II', base: 148256, inherent: 11.7, virtue: 'devotion', gabriel: false,
+                  affixes: [{t:'boss_dmg',v:22},{t:'lifesteal',v:17},{t:'dr25',v:17}], rune: {t:'def_pct',v:12} },
+      boots:    { name: '超越 原始頸甲 II', base: 174497, inherent: 11.7, virtue: 'devotion', gabriel: false,
+                  affixes: [{t:'mat_drop',v:10},{t:'aspd',v:10},{t:'dr25',v:17}], rune: {t:'hp_pct',v:16} },
+      necklace: { name: '超越 原始項鍊 II', base: 1519353, inherent: 78, virtue: 'devotion', gabriel: false,
+                  affixes: [{t:'dr25',v:16},{t:'dodge',v:9},{t:'mat_drop',v:15}], rune: {t:'none',v:0} },
+      ring:     { name: '超越 原始戒指 II', base: 1823223, inherent: 78, virtue: 'devotion', gabriel: false,
+                  affixes: [{t:'dodge',v:10},{t:'animal_dmg',v:31},{t:'dr25',v:15}], rune: {t:'aspd',v:4} },
+      belt:     { name: '超越 地獄腰帶 II', base: 1385165, inherent: 78, virtue: 'spirit', gabriel: false,
+                  affixes: [{t:'dodge',v:11},{t:'def_pct',v:15},{t:'hp_pct',v:23}], rune: {t:'none',v:0} }
+    }
+  };
+}
+
+function getPresets() {
+  const bReal = getBalainRealState();
+
+  const bRunes = JSON.parse(JSON.stringify(bReal));
+  bRunes.name = '巴萊因 (空符文全插攻速)';
+  ['weapon','helmet','armor','necklace','belt'].forEach(k => {
+    bRunes.equip[k].rune = { t: 'aspd', v: 4 };
+  });
+
+  const bReroll = JSON.parse(JSON.stringify(bRunes));
+  bReroll.name = '巴萊因 (洗廢詞條改造)';
+  bReroll.equip.helmet.affixes[0]   = { t: 'def_pct', v: 20 }; // 全攻24 -> 全防20
+  bReroll.equip.gloves.affixes[0]   = { t: 'aspd', v: 11 };    // BOSS22 -> 攻速11
+  bReroll.equip.boots.affixes[0]    = { t: 'def_pct', v: 20 }; // 材料10 -> 全防20
+  bReroll.equip.necklace.affixes[2] = { t: 'aspd', v: 11 };    // 材料15 -> 攻速11
+  bReroll.equip.ring.affixes[1]     = { t: 'def_pct', v: 20 }; // 動物31 -> 全防20
+
+  const dlBis = JSON.parse(JSON.stringify(bReroll));
+  dlBis.name = '畢業黑暗領主 (金剛橘速)';
+  dlBis.tier = 'L';
+  dlBis.personality = 'indestructible';
+  dlBis.grades = { hp: 2, atk: 2, def: 2, crit: 1, aspd: 2, dodge: 2 };
+  dlBis.secret = { aspd: 10, dodge: 10, crit: 0 };
+  dlBis.equip.weapon.rune = { t: 'def_pct', v: 12 };
+  dlBis.equip.helmet.rune = { t: 'def_pct', v: 12 };
+  dlBis.equip.armor.rune = { t: 'hp_pct', v: 16 };
+  dlBis.equip.necklace.rune = { t: 'hp_pct', v: 16 };
+  dlBis.equip.belt.rune = { t: 'def_pct', v: 12 };
+
+  const inq = {
+    name: '審判官 艾斯特向 (單刷加速)',
+    cls: 'inquisitor', tier: 'H', personality: 'indestructible',
+    grades: { hp: 2, atk: 2, def: 2, crit: 2, aspd: 2, dodge: 2 },
+    secret: { aspd: 10, dodge: 5, crit: 5 }, traits: { lightning: 0, berserk: false },
+    buffs: makeBaseVillageBuffs(),
+    equip: {
+      weapon:   { name: '妙爾尼爾 (極角槌)', base: 560000, weaponAs: 2.30, inherent: 50, virtue: 'justice', gabriel: false,
+                  affixes: [{t:'demon_dmg',v:35},{t:'crit_dmg',v:35},{t:'aspd',v:12}], rune: {t:'atk_pct',v:14} },
+      helmet:   { name: '加百利頭環', base: 165000, inherent: 11.7, virtue: 'justice', gabriel: true,
+                  affixes: [{t:'aspd',v:12},{t:'crit',v:12},{t:'none',v:0}], rune: {t:'dodge',v:6} },
+      armor:    { name: '超越 原始盔甲', base: 220000, inherent: 11.7, virtue: 'justice', gabriel: false,
+                  affixes: [{t:'dr25',v:17},{t:'dodge',v:12},{t:'demon_dmg',v:32}], rune: {t:'dodge',v:6} },
+      gloves:   { name: '超越 原始手套', base: 155000, inherent: 11.7, virtue: 'justice', gabriel: false,
+                  affixes: [{t:'aspd',v:12},{t:'lifesteal',v:13},{t:'crit',v:12}], rune: {t:'crit',v:6} },
+      boots:    { name: '超越 原始鞋子', base: 170000, inherent: 11.7, virtue: 'justice', gabriel: false,
+                  affixes: [{t:'aspd',v:11},{t:'dodge',v:10},{t:'dr25',v:16}], rune: {t:'aspd',v:4} },
+      necklace: { name: '超越 原始項鍊', base: 1500000, inherent: 78, virtue: 'devotion', gabriel: false,
+                  affixes: [{t:'demon_dmg',v:34},{t:'crit',v:12},{t:'atk_pct',v:22}], rune: {t:'aspd',v:4} },
+      ring:     { name: '超越 原始戒指', base: 1750000, inherent: 78, virtue: 'devotion', gabriel: false,
+                  affixes: [{t:'demon_dmg',v:34},{t:'crit_dmg',v:35},{t:'dodge',v:6}], rune: {t:'crit',v:6} },
+      belt:     { name: '超越 地獄腰帶', base: 1400000, inherent: 78, virtue: 'devotion', gabriel: false,
+                  affixes: [{t:'atk_pct',v:24},{t:'crit_dmg',v:34},{t:'def_pct',v:20}], rune: {t:'atk_pct',v:12} }
+    }
+  };
+
+  const conj = {
+    name: '魔咒師 克利納斯向 (後排輸出)',
+    cls: 'conjurer', tier: 'L', personality: 'cheater',
+    grades: { hp: 2, atk: 2, def: 2, crit: 2, aspd: 2, dodge: 2 },
+    secret: { aspd: 10, dodge: 0, crit: 5 }, traits: { lightning: 0, berserk: false },
+    buffs: makeBaseVillageBuffs(),
+    equip: {
+      weapon:   { name: '超越 大惡魔法杖', base: 520000, weaponAs: 2.20, inherent: 48, virtue: 'justice', gabriel: false,
+                  affixes: [{t:'demon_proc',v:11},{t:'demon_dmg',v:35},{t:'crit_dmg',v:35}], rune: {t:'atk_pct',v:15} },
+      helmet:   { name: '加百利頭環', base: 160000, inherent: 11.7, virtue: 'justice', gabriel: true,
+                  affixes: [{t:'aspd',v:12},{t:'atk_pct',v:24},{t:'none',v:0}], rune: {t:'crit',v:6} },
+      armor:    { name: '超越 原始盔甲', base: 200000, inherent: 11.7, virtue: 'justice', gabriel: false,
+                  affixes: [{t:'aspd',v:12},{t:'crit',v:12},{t:'demon_dmg',v:35}], rune: {t:'crit',v:6} },
+      gloves:   { name: '超越 原始手套', base: 150000, inherent: 11.7, virtue: 'justice', gabriel: false,
+                  affixes: [{t:'aspd',v:12},{t:'crit',v:12},{t:'crit_dmg',v:35}], rune: {t:'atk_pct',v:14} },
+      boots:    { name: '超越 原始鞋子', base: 160000, inherent: 11.7, virtue: 'justice', gabriel: false,
+                  affixes: [{t:'aspd',v:12},{t:'crit',v:12},{t:'atk_pct',v:24}], rune: {t:'aspd',v:4} },
+      necklace: { name: '超越 原始項鍊', base: 1500000, inherent: 78, virtue: 'devotion', gabriel: false,
+                  affixes: [{t:'demon_dmg',v:35},{t:'crit_dmg',v:35},{t:'atk_pct',v:24}], rune: {t:'aspd',v:4} },
+      ring:     { name: '超越 原始戒指', base: 1700000, inherent: 78, virtue: 'devotion', gabriel: false,
+                  affixes: [{t:'demon_dmg',v:35},{t:'crit_dmg',v:35},{t:'atk_pct',v:24}], rune: {t:'crit_dmg',v:18} },
+      belt:     { name: '雷龍腰帶', base: 1450000, inherent: 78, virtue: 'devotion', gabriel: false,
+                  affixes: [{t:'demon_dmg',v:35},{t:'crit_dmg',v:35},{t:'atk_pct',v:24}], rune: {t:'crit_dmg',v:18} }
+    }
+  };
+
+  const arch = {
+    name: '鳳凰特弓 皮奧娜向 (黑弓打王)',
+    cls: 'archer', tier: 'L', personality: 'neutral',
+    grades: { hp: 2, atk: 2, def: 0, crit: 2, aspd: 2, dodge: 2 },
+    secret: { aspd: 10, dodge: 0, crit: 5 }, traits: { lightning: 0, berserk: false },
+    buffs: makeBaseVillageBuffs(),
+    equip: {
+      weapon:   { name: '黑暗之弓 (黑弓)', base: 540000, weaponAs: 2.10, inherent: 50, virtue: 'justice', gabriel: false,
+                  affixes: [{t:'boss_dmg',v:35},{t:'crit_dmg',v:35},{t:'aspd',v:12}], rune: {t:'atk_pct',v:15} },
+      helmet:   { name: '加百利頭環', base: 155000, inherent: 11.7, virtue: 'justice', gabriel: true,
+                  affixes: [{t:'aspd',v:12},{t:'atk_pct',v:24},{t:'none',v:0}], rune: {t:'crit',v:6} },
+      armor:    { name: '超越 原始盔甲', base: 195000, inherent: 11.7, virtue: 'justice', gabriel: false,
+                  affixes: [{t:'aspd',v:12},{t:'crit',v:12},{t:'boss_dmg',v:35}], rune: {t:'crit',v:6} },
+      gloves:   { name: '超越 原始手套', base: 145000, inherent: 11.7, virtue: 'justice', gabriel: false,
+                  affixes: [{t:'aspd',v:12},{t:'crit',v:12},{t:'crit_dmg',v:35}], rune: {t:'atk_pct',v:14} },
+      boots:    { name: '超越 原始鞋子', base: 155000, inherent: 11.7, virtue: 'justice', gabriel: false,
+                  affixes: [{t:'boss_dmg',v:35},{t:'crit',v:12},{t:'atk_pct',v:24}], rune: {t:'aspd',v:5} },
+      necklace: { name: '超越 原始項鍊', base: 1500000, inherent: 78, virtue: 'devotion', gabriel: false,
+                  affixes: [{t:'boss_dmg',v:35},{t:'crit_dmg',v:35},{t:'atk_pct',v:24}], rune: {t:'crit_dmg',v:18} },
+      ring:     { name: '超越 原始戒指', base: 1700000, inherent: 78, virtue: 'devotion', gabriel: false,
+                  affixes: [{t:'boss_dmg',v:35},{t:'crit_dmg',v:35},{t:'atk_pct',v:24}], rune: {t:'crit_dmg',v:18} },
+      belt:     { name: '超越 地獄腰帶', base: 1400000, inherent: 78, virtue: 'devotion', gabriel: false,
+                  affixes: [{t:'boss_dmg',v:35},{t:'crit_dmg',v:35},{t:'atk_pct',v:24}], rune: {t:'atk_pct',v:14} }
+    }
+  };
+
+  return {
+    balain_real: bReal,
+    balain_runes: bRunes,
+    balain_reroll: bReroll,
+    dl_bis: dlBis,
+    inquisitor: inq,
+    conjurer: conj,
+    archer: arch
+  };
+}
+
+let state = loadInitialState();
+
+function loadInitialState() {
+  try {
+    const raw = localStorage.getItem(ACTIVE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.equip && parsed.equip.weapon) return parsed;
+    }
+  } catch (e) {}
+  return getBalainRealState();
+}
+
+function persistActive() {
+  try { localStorage.setItem(ACTIVE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+// ======================== CALCULATION ENGINE ========================
+function computeBuild(st) {
+  const cfg = CLASS_CONFIG[st.cls] || CLASS_CONFIG.darklord;
+  const pers = PERSONALITY_MAP[st.personality] || PERSONALITY_MAP.neutral;
+  const tierBonus = st.tier === 'L' ? { atk: 6, def: 6, hp: 6 } : (st.tier === 'H' ? { atk: 4, def: 4, hp: 4 } : { atk: 2, def: 0, hp: 2 });
+
+  // Grade bonuses
+  const gVal = {};
+  GRADE_DEFS.forEach(g => { gVal[g.key] = g.vals[st.grades[g.key] || 0]; });
+
+  // Sum equipment & runes
+  const eqSum = {
+    aspd: 0, dodge: 0, dr25: 0, def_pct: 0, hp_pct: 0, lifesteal: 0,
+    atk_pct: 0, crit: 0, crit_dmg: 0, demon_dmg: 0, boss_dmg: 0,
+    dodge_proc: 0, demon_proc: 0, wasteCount: 0, emptyRunes: 0
+  };
+  const wasteTypes = new Set(['animal_dmg', 'undead_dmg', 'primate_dmg', 'mat_drop', 'exp_up']);
+  const virtues = { devotion: 0, spirit: 0, justice: 0, mercy: 0, honor: 0 };
+  let hasGabriel = false;
+
+  let baseWeaponAtk = Number(st.equip.weapon.base) || 0;
+  let weaponAs = Number(st.equip.weapon.weaponAs) || cfg.defWeaponAs;
+  let weaponInhDmg = Number(st.equip.weapon.inherent) || 0;
+
+  let baseArmorDef = 0;
+  let armorInhDr = 0;
+  let baseAccHp = 0;
+  let accInhHp = 0;
+
+  SLOT_DEFS.forEach(sd => {
+    const item = st.equip[sd.key];
+    if (!item) return;
+    if (sd.baseKind === 'def') {
+      let b = Number(item.base) || 0;
+      if (sd.key === 'boots') b = b * (1 + (Number(st.buffs.shoe_engrave) || 0) / 100);
+      baseArmorDef += b;
+      armorInhDr += Number(item.inherent) || 0;
+    } else if (sd.baseKind === 'hp') {
+      baseAccHp += Number(item.base) || 0;
+      accInhHp += Number(item.inherent) || 0;
+    }
+
+    if (item.gabriel) hasGabriel = true;
+    if (item.virtue && virtues[item.virtue] !== undefined) virtues[item.virtue]++;
+
+    (item.affixes || []).forEach(af => {
+      if (!af || af.t === 'none') return;
+      const v = Number(af.v) || 0;
+      if (eqSum[af.t] !== undefined) eqSum[af.t] += v;
+      if (wasteTypes.has(af.t) && v > 0) eqSum.wasteCount++;
+      if (cfg.role === 'tank' && (af.t === 'boss_dmg' || af.t === 'atk_pct' || af.t === 'demon_dmg') && v > 0) {
+        eqSum.wasteCount++;
+      }
+      if ((cfg.role === 'dps' || cfg.role === 'boss') && (af.t === 'dodge' || af.t === 'dr25' || af.t === 'lifesteal' || af.t === 'def_pct') && v > 0) {
+        eqSum.wasteCount++;
+      }
+    });
+
+    const rn = item.rune || { t: 'none', v: 0 };
+    if (!rn.t || rn.t === 'none' || !Number(rn.v)) {
+      eqSum.emptyRunes++;
+    } else if (eqSum[rn.t] !== undefined) {
+      eqSum[rn.t] += Number(rn.v) || 0;
+    }
+  });
+
+  // Virtue tiers (2/4/6, Gabriel reduces requirement by 1 -> effective count +1 when count>=1)
+  const virtueTiers = {};
+  Object.keys(virtues).forEach(k => {
+    const raw = virtues[k];
+    const eff = raw > 0 ? (hasGabriel ? raw + 1 : raw) : 0;
+    const tier = eff >= 6 ? 3 : (eff >= 4 ? 2 : (eff >= 2 ? 1 : 0));
+    virtueTiers[k] = { raw, eff, tier };
+  });
+
+  const b = st.buffs;
+
+  // HP
+  const totalHpPct = (Number(b.guild_main)||0) + gVal.hp + tierBonus.hp + pers.hp + (Number(b.ext_hp)||0) + accInhHp + eqSum.hp_pct;
+  const estHp = Math.round((cfg.baseHp + baseAccHp) * (1 + totalHpPct / 100));
+
+  // ATK
+  const totalAtkPct = (Number(b.guild_main)||0) + (Number(b.dungeon)||0) + gVal.atk + tierBonus.atk + pers.atk + (Number(b.ext_atk)||0) + (Number(b.pet_atk)||0) + eqSum.atk_pct;
+  const estAtk = Math.round((cfg.baseAtk + baseWeaponAtk) * (1 + totalAtkPct / 100) * (1 + weaponInhDmg / 100));
+
+  // DEF
+  const totalDefPct = (Number(b.guild_main)||0) + (Number(b.dungeon)||0) + gVal.def + tierBonus.def + pers.def + (Number(b.ext_def)||0) + (Number(b.pet_def)||0) + eqSum.def_pct;
+  const estDef = Math.round((cfg.baseDef + baseArmorDef) * (1 + totalDefPct / 100));
+
+  // ASPD (calibrated: baseWeaponAs * (1 - totalAspdPct/100), clamped >= 0.25)
+  const lightBonus = (Number(st.traits.lightning) || 0) * 1.2;
+  const berserkBonus = st.traits.berserk ? 40 : 0;
+  const nonEqAspd = gVal.aspd + pers.aspd + (Number(b.guild_aspd)||0) + (Number(st.secret.aspd)||0) + lightBonus + berserkBonus;
+  const totalAspdPct = nonEqAspd + eqSum.aspd;
+  const rawAspd = weaponAs * (1 - totalAspdPct / 100);
+  const realAspd = Math.max(0.25, rawAspd);
+  const estDps = Math.round(estAtk / realAspd);
+
+  // Needed total ASPD% for exact 0.2500: weaponAs * (1 - X/100) = 0.25 => X = (1 - 0.25/weaponAs)*100
+  const reqTotalAspd = (1 - 0.25 / weaponAs) * 100;
+  const reqEqAspd = Math.max(0, reqTotalAspd - nonEqAspd);
+  const aspdGap = reqEqAspd - eqSum.aspd;
+
+  // Dodge (equip+rune capped at 40%)
+  const eqDodgeCapped = Math.min(40, eqSum.dodge);
+  const eqDodgeOver = Math.max(0, eqSum.dodge - 40);
+  const totalDodge = cfg.baseDodge + gVal.dodge + (Number(b.guild_dodge)||0) + (Number(st.secret.dodge)||0) + pers.dodge + eqDodgeCapped;
+
+  // Crit (equip+rune capped at 50%)
+  const eqCritCapped = Math.min(50, eqSum.crit);
+  const eqCritOver = Math.max(0, eqSum.crit - 50);
+  const totalCrit = cfg.baseCrit + gVal.crit + (Number(b.guild_crit)||0) + (Number(b.ext_crit)||0) + (Number(st.secret.crit)||0) + pers.crit + eqCritCapped;
+
+  // Crit DMG (base 150%)
+  const totalCritDmg = 150 + (Number(b.ext_cdmg)||0) + eqSum.crit_dmg;
+
+  // Lifesteal
+  const totalLifesteal = eqSum.lifesteal + (Number(b.pet_ls)||0);
+
+  // 25% DmgRed Chance
+  const dr25Raw = eqSum.dr25;
+  const dr25Eff = Math.min(100, dr25Raw);
+
+  // Constant direct DR (armor inherent + costume/wings + mount + indestructible)
+  const constDrAdd = armorInhDr + (Number(b.costume_dr)||0) + (Number(b.mount_dr)||0) + pers.dr;
+  const constDrMult = (1 - (1 - Math.min(90, armorInhDr)/100) * (1 - (Number(b.costume_dr)||0)/100) * (1 - (Number(b.mount_dr)||0)/100) * (1 - pers.dr/100)) * 100;
+
+  // Dodge proc avg interval (seconds)
+  const dodgeProcInterval = eqSum.dodge_proc > 0 ? (realAspd / (eqSum.dodge_proc / 100)) : null;
+
+  return {
+    cfg, pers, eqSum, virtues, virtueTiers, hasGabriel,
+    estHp, estAtk, estDef, estDps,
+    totalHpPct, totalAtkPct, totalDefPct,
+    weaponAs, realAspd, rawAspd, totalAspdPct, reqEqAspd, aspdGap,
+    totalDodge, eqDodgeCapped, eqDodgeOver, mountDodge: Number(b.mount_dodge)||0,
+    totalCrit, eqCritCapped, eqCritOver,
+    totalCritDmg, totalLifesteal,
+    dr25Raw, dr25Eff, constDrAdd, constDrMult,
+    dodgeProcInterval
+  };
+}
+
+// ======================== RENDERING ========================
+function fmtNum(n) {
+  return Math.round(n).toLocaleString('en-US');
+}
+function fmtShort(n) {
+  if (n >= 1e8) return (n / 1e8).toFixed(2) + '億';
+  if (n >= 1e4) return (n / 1e4).toFixed(1) + '萬';
+  return fmtNum(n);
+}
+
+function renderAll() {
+  renderCharForm();
+  renderEquipList();
+  renderDashboards();
+  renderSavedList();
+  renderCompareSelectors();
+  calcRealVerifier();
+  persistActive();
+}
+
+function renderCharForm() {
+  document.getElementById('c_name').value = state.name || '';
+  document.getElementById('c_class').value = state.cls;
+  document.getElementById('c_tier').value = state.tier;
+  document.getElementById('c_personality').value = state.personality;
+  document.getElementById('m_aspd').value = state.secret.aspd;
+  document.getElementById('m_dodge').value = state.secret.dodge;
+  document.getElementById('m_crit').value = state.secret.crit;
+  document.getElementById('t_lightning').value = state.traits.lightning;
+  document.getElementById('t_berserk').checked = !!state.traits.berserk;
+
+  const b = state.buffs;
+  const mapIds = {
+    b_dungeon: 'dungeon', b_guild_main: 'guild_main', b_guild_aspd: 'guild_aspd',
+    b_guild_crit: 'guild_crit', b_guild_dodge: 'guild_dodge', b_ext_atk: 'ext_atk',
+    b_ext_def: 'ext_def', b_ext_hp: 'ext_hp', b_ext_cdmg: 'ext_cdmg', b_ext_crit: 'ext_crit',
+    b_pet_atk: 'pet_atk', b_pet_def: 'pet_def', b_pet_ls: 'pet_ls',
+    b_costume_dr: 'costume_dr', b_mount_dr: 'mount_dr', b_mount_dodge: 'mount_dodge', b_shoe_engrave: 'shoe_engrave'
+  };
+  Object.keys(mapIds).forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = b[mapIds[id]];
+  });
+
+  // Grade buttons
+  const gg = document.getElementById('gradeGrid');
+  gg.innerHTML = GRADE_DEFS.map(g => {
+    const cur = state.grades[g.key] || 0;
+    const btns = GRADE_LABELS.map((lbl, idx) =>
+      `<button class="gbtn ${cur===idx?'sel-'+idx:''}" onclick="setGrade('${g.key}',${idx})">${lbl} +${g.vals[idx]}%</button>`
+    ).join('');
+    return `<div class="grade-row"><div class="grade-name">${g.label}</div>${btns}</div>`;
+  }).join('');
+}
+
+function renderEquipList() {
+  const container = document.getElementById('equipList');
+  let html = '';
+  let emptyCount = 0;
+
+  SLOT_DEFS.forEach(sd => {
+    const item = state.equip[sd.key];
+    const rn = item.rune || { t: 'none', v: 0 };
+    const isRuneEmpty = !rn.t || rn.t === 'none' || !Number(rn.v);
+    if (isRuneEmpty) emptyCount++;
+
+    const virtueOpts = VIRTUE_OPTIONS.map(v => `<option value="${v.key}" ${item.virtue===v.key?'selected':''}>${v.label}</option>`).join('');
+
+    const affixRows = [0, 1, 2].map(i => {
+      const af = item.affixes[i] || { t: 'none', v: 0 };
+      const opts = AFFIX_TYPES.map(a => `<option value="${a.key}" ${af.t===a.key?'selected':''}>${a.label}</option>`).join('');
+      return `
+        <div class="affix-row">
+          <select onchange="updateAffix('${sd.key}',${i},'t',this.value)">${opts}</select>
+          <input type="number" step="0.5" value="${af.v}" onchange="updateAffix('${sd.key}',${i},'v',this.value)" oninput="updateAffix('${sd.key}',${i},'v',this.value)" />
+        </div>`;
+    }).join('');
+
+    const runeOpts = AFFIX_TYPES.filter(a => a.key !== 'dodge_proc' && a.key !== 'demon_proc')
+      .map(a => `<option value="${a.key}" ${rn.t===a.key?'selected':''}>${a.label}</option>`).join('');
+
+    html += `
+      <div class="eq-card">
+        <div class="eq-head">
+          <div class="eq-slot-title">
+            <span>${sd.name}</span>
+            <input type="text" value="${escapeHtml(item.name || '')}" style="width:140px;padding:3px 7px;font-size:12px;" onchange="updateEqField('${sd.key}','name',this.value)" />
+          </div>
+          <select style="width:138px;padding:4px 6px;font-size:11px;" onchange="updateEqField('${sd.key}','virtue',this.value)">${virtueOpts}</select>
+        </div>
+
+        <div class="${sd.key==='weapon'?'grid-3':'grid-2'}" style="margin-bottom:7px;">
+          <div class="field">
+            <label>${sd.baseLabel}</label>
+            <input type="number" value="${item.base}" oninput="updateEqField('${sd.key}','base',this.value)" />
+          </div>
+          ${sd.key==='weapon' ? `
+          <div class="field">
+            <label>武器基礎攻速</label>
+            <input type="number" step="0.05" value="${item.weaponAs || 2.20}" oninput="updateEqField('${sd.key}','weaponAs',this.value)" />
+          </div>` : ''}
+          <div class="field">
+            <label>${sd.inhLabel}</label>
+            <input type="number" step="0.1" value="${item.inherent}" oninput="updateEqField('${sd.key}','inherent',this.value)" />
+          </div>
+        </div>
+
+        ${sd.key==='helmet' ? `
+        <label class="chk-row" style="margin-bottom:7px;">
+          <input type="checkbox" ${item.gabriel?'checked':''} onchange="updateEqField('helmet','gabriel',this.checked)" />
+          <span>加百利頭環特效：美德套裝需求 -1 件（最少需 1 件）</span>
+        </label>` : ''}
+
+        <div style="font-size:11px;color:var(--text-dim);margin-bottom:4px;font-weight:700;">裝備詞條 (3格)</div>
+        ${affixRows}
+
+        <div class="rune-box ${isRuneEmpty?'empty':''}">
+          <div class="rune-title">
+            <span style="color:${isRuneEmpty?'var(--amber)':'var(--purple)'};">${isRuneEmpty?'⚠️ 獨立符文槽（目前空槽！）':'💎 獨立符文槽（已鑲嵌）'}</span>
+            ${isRuneEmpty ? '<button class="btn btn-emerald btn-sm" style="padding:1px 6px;font-size:10px;" onclick="quickSocketAspd(\''+sd.key+'\')">+ 插攻速4%</button>' : ''}
+          </div>
+          <div class="affix-row" style="margin-bottom:0;">
+            <select onchange="updateRune('${sd.key}','t',this.value)">${runeOpts}</select>
+            <input type="number" step="0.5" value="${rn.v}" oninput="updateRune('${sd.key}','v',this.value)" />
+          </div>
+        </div>
+      </div>`;
+  });
+
+  container.innerHTML = html;
+  const badge = document.getElementById('emptyRuneBadge');
+  badge.textContent = emptyCount > 0 ? `空符文槽: ${emptyCount} 個` : '符文已插滿 ✓';
+  badge.className = 'badge ' + (emptyCount > 0 ? 'badge-warn' : 'badge-ok');
+}
+
+function buildDashboardHTML(r) {
+  // ASPD badge
+  let aspdBadge = '', aspdDesc = '';
+  if (r.rawAspd <= 0.25001) {
+    const over = Math.abs(r.aspdGap).toFixed(1);
+    aspdBadge = '<span class="badge badge-ok">真 0.25 滿速 ✓</span>';
+    aspdDesc = over > 1 ? `已達真滿速（裝備溢出約 ${over}%，可騰出換其他詞條）` : '剛好達標真 0.25 滿速！';
+  } else if (r.rawAspd <= 0.2549) {
+    aspdBadge = '<span class="badge badge-warn">⚠️ 假滿速</span>';
+    aspdDesc = `面板顯示 0.25 但實際 ${r.rawAspd.toFixed(4)}，還缺約 ${r.aspdGap.toFixed(1)}% 攻速`;
+  } else {
+    aspdBadge = `<span class="badge badge-err">缺 ${r.aspdGap.toFixed(1)}% 攻速</span>`;
+    aspdDesc = `裝備+符文 ${r.eqSum.aspd.toFixed(1)}% / 滿速需 ${r.reqEqAspd.toFixed(1)}%`;
+  }
+
+  // Dodge bar
+  const dodgePctBar = Math.min(100, (r.eqSum.dodge / 40) * 100);
+  const dodgeBadge = r.eqDodgeOver > 0
+    ? `<span class="badge badge-warn">溢出 +${r.eqDodgeOver}%</span>`
+    : (r.eqSum.dodge >= 40 ? '<span class="badge badge-ok">裝備滿 40%</span>' : `<span class="badge badge-info">裝 ${r.eqSum.dodge}%/40%</span>`);
+
+  // Crit bar
+  const critPctBar = Math.min(100, (r.eqSum.crit / 50) * 100);
+  const critBadge = r.eqCritOver > 0
+    ? `<span class="badge badge-warn">溢出 +${r.eqCritOver}%</span>`
+    : `<span class="badge badge-info">裝 ${r.eqSum.crit}%/50%</span>`;
+
+  // DR25 badge
+  const dr25Badge = r.dr25Raw > 100
+    ? `<span class="badge badge-warn">溢出 ${r.dr25Raw}%</span>`
+    : (r.dr25Raw >= 90 ? '<span class="badge badge-ok">極穩</span>' : '<span class="badge badge-info">觸發率</span>');
+
+  // Virtues display
+  const vMeta = [
+    { k: 'devotion', name: '獻身', effs: ['未觸發','2% 1秒無敵','4% 1秒無敵','6% 1秒無敵'] },
+    { k: 'spirit',   name: '靈性', effs: ['未觸發','10% 瀕死回25%','20% 瀕死回25%','30% 瀕死回25%'] },
+    { k: 'justice',  name: '正義', effs: ['未觸發','對怪傷+10%','對怪傷+20%','對怪傷+30%'] },
+    { k: 'mercy',    name: '慈悲', effs: ['未觸發','10%血+50%攻','20%血+50%攻','30%血+50%攻'] },
+    { k: 'honor',    name: '名譽', effs: ['未觸發','PvP減傷8%','PvP減傷16%','PvP減傷24%'] }
+  ];
+  const virtueHtml = vMeta.map(vm => {
+    const vt = r.virtueTiers[vm.k];
+    if (vt.raw === 0) return '';
+    return `<div class="v-pill ${vt.tier>0?'active':''}">${vm.name} ${vt.raw}件${r.hasGabriel?'(→'+vt.eff+')':''}：${vm.effs[vt.tier]}</div>`;
+  }).join('') || '<span style="font-size:12px;color:var(--text-dim);">尚未配置美德</span>';
+
+  // Diagnostics Engine
+  const diags = [];
+  if (r.eqSum.emptyRunes > 0) {
+    diags.push({ t: 'warn', msg: `身上還有 <b>${r.eqSum.emptyRunes} 個空符文槽</b>未鑲嵌，插滿可免費補大量攻速、防禦或體力。` });
+  }
+  if (r.cfg.role === 'tank') {
+    if (r.realAspd > 0.70) {
+      diags.push({ t: 'err', msg: `主坦真實攻速 <b>${r.realAspd.toFixed(2)}</b> 偏慢${r.dodgeProcInterval ? `（道奇平均每 ${r.dodgeProcInterval.toFixed(1)} 秒才觸發一次）` : ''}，建議把空符文與廢詞條換成攻速，先壓進 0.50～0.80 以下體感最明顯。` });
+    } else if (r.realAspd <= 0.35) {
+      diags.push({ t: 'ok', msg: `主坦攻速 <b>${r.realAspd.toFixed(2)}</b> 非常流暢${r.dodgeProcInterval ? `（道奇平均每 ${r.dodgeProcInterval.toFixed(1)} 秒觸發）` : ''}，暴雪緩速與吸血覆蓋率極佳。` });
+    }
+    if (r.eqSum.def_pct < 40) {
+      diags.push({ t: 'warn', msg: `裝備+符文「全體防禦力%」目前僅 <b>${r.eqSum.def_pct}%</b>，建議拉到 45%～60%+ 降低沒閃過時的單次承傷。` });
+    }
+    if (r.eqSum.dodge < 40) {
+      diags.push({ t: 'err', msg: `主坦裝備閃避僅 <b>${r.eqSum.dodge}%</b>，請優先湊滿 40% 硬上限。` });
+    } else if (r.eqDodgeOver > 0) {
+      diags.push({ t: 'warn', msg: `裝備閃避溢出 <b>+${r.eqDodgeOver}%</b>（上限 40%），多出的格子可換防禦或攻速。` });
+    } else {
+      diags.push({ t: 'ok', msg: `主坦裝備閃避剛好滿 <b>40%</b>，且減傷25%觸發率達 <b>${r.dr25Eff}%</b>，生存基底非常漂亮！` });
+    }
+  } else {
+    if (r.aspdGap > 0.5) {
+      diags.push({ t: 'err', msg: `輸出職業未達真 0.25 滿速，裝備還缺 <b>${r.aspdGap.toFixed(1)}%</b> 攻速，請優先補滿。` });
+    } else {
+      diags.push({ t: 'ok', msg: `已達真 0.25 滿速！輸出節奏完全發揮。` });
+    }
+    if (r.eqSum.crit < 45) {
+      diags.push({ t: 'warn', msg: `裝備致命一擊目前 <b>${r.eqSum.crit}%</b>，建議盡量逼近 50% 上限。` });
+    }
+    if (r.cfg.role === 'dps' && r.eqSum.demon_dmg < 80) {
+      diags.push({ t: 'warn', msg: `野區清怪核心「惡魔類傷害」目前 ${r.eqSum.demon_dmg}%，可持續疊高。` });
+    }
+    if (r.cfg.role === 'boss' && r.eqSum.boss_dmg < 100) {
+      diags.push({ t: 'warn', msg: `打王主力「BOSS傷害」目前 ${r.eqSum.boss_dmg}%，優先以 BOSS 傷取代一般種族傷。` });
+    }
+  }
+  if (r.eqSum.wasteCount > 0) {
+    diags.push({ t: 'warn', msg: `偵測到 <b>${r.eqSum.wasteCount} 條</b> 對目前定位效益偏低/無效詞條（如動物/材料/經驗或與定位不符詞條），可優先改造替換。` });
+  }
+  if (r.dr25Raw > 100) {
+    diags.push({ t: 'info', msg: `概率減傷 25% 合計達 ${r.dr25Raw}%（超過 100% 部分無效），多出的符文或詞條可改換防禦/攻速。` });
+  }
+
+  return `
+    <div class="card card-gold">
+      <div class="sec-title">
+        <span>📊 ${escapeHtml(state.name || r.cfg.name)} 面板預估</span>
+        <span class="badge badge-purple">${r.cfg.name}</span>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="st-lbl"><span>❤️ 預估體力</span></div>
+          <div class="st-num" style="color:#fda4af;">${fmtNum(r.estHp)}</div>
+          <div class="st-sub">總體力加成 +${r.totalHpPct.toFixed(1)}%</div>
+        </div>
+        <div class="stat-box">
+          <div class="st-lbl"><span>🛡️ 預估防禦力</span></div>
+          <div class="st-num" style="color:#93c5fd;">${fmtNum(r.estDef)}</div>
+          <div class="st-sub">總防禦加成 +${r.totalDefPct.toFixed(1)}% (裝 ${r.eqSum.def_pct}%)</div>
+        </div>
+        <div class="stat-box">
+          <div class="st-lbl"><span>⚔️ 預估攻擊力</span></div>
+          <div class="st-num" style="color:#fde047;">${fmtNum(r.estAtk)}</div>
+          <div class="st-sub">總攻擊 +${r.totalAtkPct.toFixed(1)}%</div>
+        </div>
+        <div class="stat-box">
+          <div class="st-lbl"><span>🔥 每秒攻擊力</span></div>
+          <div class="st-num" style="color:#fb923c;">${fmtNum(r.estDps)}</div>
+          <div class="st-sub">惡魔 +${r.eqSum.demon_dmg}% / BOSS +${r.eqSum.boss_dmg}%</div>
+        </div>
+
+        <div class="stat-box wide">
+          <div class="st-lbl"><span>⚡ 攻擊速度（武器基礎 ${r.weaponAs.toFixed(2)}）</span>${aspdBadge}</div>
+          <div class="st-num" style="color:var(--gold);">${r.realAspd.toFixed(2)} <span style="font-size:12px;color:var(--text-dim);font-weight:600;">(真實 ${r.rawAspd.toFixed(4)})</span></div>
+          <div class="st-sub">${aspdDesc}</div>
+        </div>
+
+        <div class="stat-box">
+          <div class="st-lbl"><span>💨 閃避率</span>${dodgeBadge}</div>
+          <div class="st-num" style="color:#67e8f9;">${r.totalDodge.toFixed(1)}%</div>
+          <div class="bar-bg"><div class="bar-fill" style="width:${dodgePctBar}%;background:${r.eqDodgeOver>0?'var(--amber)':'var(--cyan)'};"></div></div>
+          <div class="st-sub">騎寵另計 +${r.mountDodge}%${r.dodgeProcInterval ? ` • 道奇約${r.dodgeProcInterval.toFixed(1)}秒/次` : ''}</div>
+        </div>
+
+        <div class="stat-box">
+          <div class="st-lbl"><span>💥 致命一擊</span>${critBadge}</div>
+          <div class="st-num" style="color:#f472b6;">${r.totalCrit.toFixed(1)}%</div>
+          <div class="bar-bg"><div class="bar-fill" style="width:${critPctBar}%;background:${r.eqCritOver>0?'var(--amber)':'#f472b6'};"></div></div>
+          <div class="st-sub">致命傷害量：<b>${r.totalCritDmg.toFixed(1)}%</b></div>
+        </div>
+
+        <div class="stat-box">
+          <div class="st-lbl"><span>🩸 傷害吸血</span></div>
+          <div class="st-num" style="color:#f87171;">${r.totalLifesteal.toFixed(1)}%</div>
+          <div class="st-sub">裝備 ${r.eqSum.lifesteal}% ＋ 寵物 ${state.buffs.pet_ls}%</div>
+        </div>
+
+        <div class="stat-box">
+          <div class="st-lbl"><span>🔰 機率減傷 25%</span>${dr25Badge}</div>
+          <div class="st-num" style="color:#34d399;">${r.dr25Eff.toFixed(0)}%</div>
+          <div class="st-sub">常駐直減：加算 ${r.constDrAdd.toFixed(1)}% / 乘算 ${r.constDrMult.toFixed(1)}%</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <div style="font-size:12px;font-weight:800;color:var(--gold);margin-bottom:6px;">✨ 美德套裝結算 ${r.hasGabriel ? '<span class="badge badge-purple">加百利 -1 生效</span>' : ''}</div>
+      <div class="virtue-grid">${virtueHtml}</div>
+
+      <div class="divider"></div>
+      <div style="font-size:12px;font-weight:800;color:var(--gold);margin-bottom:6px;">🩺 即時配裝健檢</div>
+      ${diags.map(d => `<div class="diag-item diag-${d.t}">${d.msg}</div>`).join('')}
+    </div>`;
+}
+
+function renderDashboards() {
+  const r = computeBuild(state);
+  const html = buildDashboardHTML(r);
+  document.getElementById('desktopSidebar').innerHTML = html;
+  document.getElementById('mobileDashboardMount').innerHTML = html;
+
+  // Update mobile sticky bar
+  const aspdEl = document.getElementById('ms-aspd');
+  aspdEl.textContent = r.realAspd.toFixed(2);
+  aspdEl.style.color = r.rawAspd <= 0.25001 ? 'var(--green)' : (r.realAspd > 0.8 ? 'var(--red)' : 'var(--amber)');
+  document.getElementById('ms-hp').textContent = fmtShort(r.estHp);
+  document.getElementById('ms-def').textContent = fmtShort(r.estDef);
+  document.getElementById('ms-dodge').textContent = `${r.totalDodge.toFixed(0)}% (${r.eqSum.dodge})`;
+  document.getElementById('ms-atk').textContent = fmtShort(r.estAtk);
+  document.getElementById('ms-dps').textContent = fmtShort(r.estDps);
+  document.getElementById('ms-dr25').textContent = `${r.dr25Eff.toFixed(0)}%`;
+  document.getElementById('ms-cls').textContent = `${r.totalCrit.toFixed(0)}% / ${r.totalLifesteal.toFixed(0)}%`;
+}
+
+// ======================== EVENT HANDLERS ========================
+function onCharChange() {
+  state.name = document.getElementById('c_name').value;
+  state.cls = document.getElementById('c_class').value;
+  state.tier = document.getElementById('c_tier').value;
+  state.personality = document.getElementById('c_personality').value;
+  state.secret.aspd = Number(document.getElementById('m_aspd').value) || 0;
+  state.secret.dodge = Number(document.getElementById('m_dodge').value) || 0;
+  state.secret.crit = Number(document.getElementById('m_crit').value) || 0;
+  state.traits.lightning = Number(document.getElementById('t_lightning').value) || 0;
+  state.traits.berserk = document.getElementById('t_berserk').checked;
+
+  const mapIds = {
+    b_dungeon: 'dungeon', b_guild_main: 'guild_main', b_guild_aspd: 'guild_aspd',
+    b_guild_crit: 'guild_crit', b_guild_dodge: 'guild_dodge', b_ext_atk: 'ext_atk',
+    b_ext_def: 'ext_def', b_ext_hp: 'ext_hp', b_ext_cdmg: 'ext_cdmg', b_ext_crit: 'ext_crit',
+    b_pet_atk: 'pet_atk', b_pet_def: 'pet_def', b_pet_ls: 'pet_ls',
+    b_costume_dr: 'costume_dr', b_mount_dr: 'mount_dr', b_mount_dodge: 'mount_dodge', b_shoe_engrave: 'shoe_engrave'
+  };
+  Object.keys(mapIds).forEach(id => {
+    state.buffs[mapIds[id]] = Number(document.getElementById(id).value) || 0;
+  });
+
+  renderDashboards();
+  persistActive();
+}
+
+function onClassChange() {
+  const newCls = document.getElementById('c_class').value;
+  state.cls = newCls;
+  state.equip.weapon.weaponAs = CLASS_CONFIG[newCls].defWeaponAs;
+  renderEquipList();
+  renderDashboards();
+  persistActive();
+}
+
+function setGrade(key, idx) {
+  state.grades[key] = idx;
+  renderCharForm();
+  renderDashboards();
+  persistActive();
+}
+
+function updateEqField(slot, field, val) {
+  if (field === 'base' || field === 'inherent' || field === 'weaponAs') {
+    state.equip[slot][field] = Number(val) || 0;
+  } else {
+    state.equip[slot][field] = val;
+  }
+  renderDashboards();
+  persistActive();
+}
+
+function updateAffix(slot, idx, field, val) {
+  if (!state.equip[slot].affixes[idx]) state.equip[slot].affixes[idx] = { t: 'none', v: 0 };
+  state.equip[slot].affixes[idx][field] = field === 'v' ? (Number(val) || 0) : val;
+  renderDashboards();
+  persistActive();
+}
+
+function updateRune(slot, field, val) {
+  if (!state.equip[slot].rune) state.equip[slot].rune = { t: 'none', v: 0 };
+  state.equip[slot].rune[field] = field === 'v' ? (Number(val) || 0) : val;
+  renderEquipList();
+  renderDashboards();
+  persistActive();
+}
+
+function quickSocketAspd(slot) {
+  state.equip[slot].rune = { t: 'aspd', v: 4 };
+  renderEquipList();
+  renderDashboards();
+  persistActive();
+  showToast('已於「' + SLOT_DEFS.find(s=>s.key===slot).name + '」插入攻速 +4% 符文');
+}
+
+function simFillEmptyRunesASPD() {
+  let count = 0;
+  SLOT_DEFS.forEach(sd => {
+    const rn = state.equip[sd.key].rune;
+    if (!rn || rn.t === 'none' || !Number(rn.v)) {
+      state.equip[sd.key].rune = { t: 'aspd', v: 4 };
+      count++;
+    }
+  });
+  renderEquipList();
+  renderDashboards();
+  persistActive();
+  showToast(count > 0 ? `已將 ${count} 個空符文槽全插攻速 +4%！` : '目前沒有空符文槽');
+}
+
+function simRerollBalainWaste() {
+  loadPreset('balain_reroll');
+}
+
+function loadPreset(key) {
+  const presets = getPresets();
+  if (!presets[key]) return;
+  state = JSON.parse(JSON.stringify(presets[key]));
+  renderAll();
+  showToast('已載入範本：' + state.name);
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.querySelectorAll('.tab-btn, .bnav-btn').forEach(b => {
+    b.classList.toggle('active', b.getAttribute('data-tab') === tab);
+  });
+  if (tab === 'saves') { renderSavedList(); renderCompareSelectors(); }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleMobileExtra() {
+  const el = document.getElementById('msExtra');
+  const btn = document.getElementById('msToggleBtn');
+  const open = el.classList.toggle('open');
+  btn.textContent = open ? '▲ 收合即時面板' : '▼ 展開更多即時面板';
+}
+
+// ======================== REAL 0.25 VERIFIER ========================
+function calcRealVerifier() {
+  const atk = Number(document.getElementById('v_atk').value) || 0;
+  const dps = Number(document.getElementById('v_dps').value) || 0;
+  const box = document.getElementById('verifierResult');
+  if (atk <= 0 || dps <= 0) {
+    box.innerHTML = '<div class="diag-item diag-info">請輸入大於 0 的攻擊力與每秒攻擊力</div>';
+    return;
+  }
+  const real = atk / dps;
+  if (real <= 0.25009) {
+    box.innerHTML = `<div class="diag-item diag-ok">真實攻速 = <b>${real.toFixed(4)}</b> → <b>真 0.25 滿速達成！</b></div>`;
+  } else if (real <= 0.2549) {
+    box.innerHTML = `<div class="diag-item diag-warn">真實攻速 = <b>${real.toFixed(4)}</b> → <b>假滿速！</b>面板雖顯示 0.25，實際仍缺約 1%～2% 裝備攻速。</div>`;
+  } else {
+    box.innerHTML = `<div class="diag-item diag-err">真實攻速 = <b>${real.toFixed(4)}</b> → 尚未滿速（面板約顯示 ${real.toFixed(2)}）。</div>`;
+  }
+}
+
+// ======================== SAVES & COMPARE ========================
+function getSaves() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch (e) { return []; }
+}
+function setSaves(list) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
+}
+
+function quickSavePrompt() {
+  const name = prompt('請輸入此配裝方案名稱：', state.name || '自訂方案');
+  if (!name) return;
+  document.getElementById('saveNameInput').value = name;
+  saveCurrentBuild();
+}
+
+function saveCurrentBuild() {
+  const input = document.getElementById('saveNameInput');
+  const title = (input.value || state.name || '未命名方案').trim();
+  const list = getSaves();
+  const idx = list.findIndex(x => x.title === title);
+  const entry = { title, updatedAt: new Date().toLocaleString('zh-TW'), data: JSON.parse(JSON.stringify(state)) };
+  if (idx >= 0) list[idx] = entry; else list.unshift(entry);
+  setSaves(list);
+  input.value = '';
+  renderSavedList();
+  renderCompareSelectors();
+  showToast('已儲存方案：' + title);
+}
+
+function loadSaved(idx) {
+  const list = getSaves();
+  if (!list[idx]) return;
+  state = JSON.parse(JSON.stringify(list[idx].data));
+  renderAll();
+  showToast('已載入：' + list[idx].title);
+}
+
+function deleteSaved(idx) {
+  const list = getSaves();
+  if (!list[idx]) return;
+  const name = list[idx].title;
+  list.splice(idx, 1);
+  setSaves(list);
+  renderSavedList();
+  renderCompareSelectors();
+  showToast('已刪除：' + name);
+}
+
+function renderSavedList() {
+  const list = getSaves();
+  const box = document.getElementById('savedList');
+  if (!list.length) {
+    box.innerHTML = '<div style="font-size:12px;color:var(--text-dim);">尚無自訂存檔，可先輸入名稱儲存目前配裝。</div>';
+    return;
+  }
+  box.innerHTML = list.map((item, idx) => `
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;background:#17120f;border:1px solid #443424;border-radius:8px;margin-bottom:6px;">
+      <div style="min-width:0;">
+        <div style="font-weight:700;font-size:13px;color:var(--gold);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(item.title)}</div>
+        <div style="font-size:10px;color:var(--text-dim);">${item.updatedAt}</div>
+      </div>
+      <div class="btn-row" style="flex-shrink:0;">
+        <button class="btn btn-emerald btn-sm" onclick="loadSaved(${idx})">載入</button>
+        <button class="btn btn-red btn-sm" onclick="deleteSaved(${idx})">刪</button>
+      </div>
+    </div>`).join('');
+}
+
+function getAllComparePool() {
+  const presets = getPresets();
+  const pool = [
+    { id: '__current__', title: '【目前編輯中】' + (state.name || ''), data: state },
+    { id: 'p_balain_real', title: '範本：巴萊因 (實機8件)', data: presets.balain_real },
+    { id: 'p_balain_runes', title: '範本：巴萊因 (空符文全攻速)', data: presets.balain_runes },
+    { id: 'p_balain_reroll', title: '範本：巴萊因 (洗廢詞條改造)', data: presets.balain_reroll },
+    { id: 'p_dl_bis', title: '範本：畢業黑暗領主', data: presets.dl_bis }
+  ];
+  getSaves().forEach((s, i) => pool.push({ id: 's_' + i, title: '存檔：' + s.title, data: s.data }));
+  return pool;
+}
+
+function renderCompareSelectors() {
+  const pool = getAllComparePool();
+  const selA = document.getElementById('cmpA');
+  const selB = document.getElementById('cmpB');
+  const prevA = selA.value || 'p_balain_real';
+  const prevB = selB.value || '__current__';
+  const opts = pool.map(p => `<option value="${p.id}">${escapeHtml(p.title)}</option>`).join('');
+  selA.innerHTML = opts;
+  selB.innerHTML = opts;
+  if (pool.some(p => p.id === prevA)) selA.value = prevA;
+  if (pool.some(p => p.id === prevB)) selB.value = prevB;
+  renderCompare();
+}
+
+function renderCompare() {
+  const pool = getAllComparePool();
+  const aObj = pool.find(p => p.id === document.getElementById('cmpA').value) || pool[0];
+  const bObj = pool.find(p => p.id === document.getElementById('cmpB').value) || pool[0];
+  const A = computeBuild(aObj.data);
+  const B = computeBuild(bObj.data);
+
+  const rows = [
+    { lbl: '體力', a: A.estHp, b: B.estHp, fmt: fmtShort, lowerBetter: false },
+    { lbl: '防禦力', a: A.estDef, b: B.estDef, fmt: fmtShort, lowerBetter: false },
+    { lbl: '攻擊力', a: A.estAtk, b: B.estAtk, fmt: fmtShort, lowerBetter: false },
+    { lbl: '每秒攻擊', a: A.estDps, b: B.estDps, fmt: fmtShort, lowerBetter: false },
+    { lbl: '真實攻速', a: A.realAspd, b: B.realAspd, fmt: v => v.toFixed(3), lowerBetter: true },
+    { lbl: '閃避率', a: A.totalDodge, b: B.totalDodge, fmt: v => v.toFixed(1)+'%', lowerBetter: false },
+    { lbl: '致命一擊', a: A.totalCrit, b: B.totalCrit, fmt: v => v.toFixed(1)+'%', lowerBetter: false },
+    { lbl: '致命傷害', a: A.totalCritDmg, b: B.totalCritDmg, fmt: v => v.toFixed(0)+'%', lowerBetter: false },
+    { lbl: '傷害吸血', a: A.totalLifesteal, b: B.totalLifesteal, fmt: v => v.toFixed(1)+'%', lowerBetter: false },
+    { lbl: '減傷25%機率', a: A.dr25Eff, b: B.dr25Eff, fmt: v => v.toFixed(0)+'%', lowerBetter: false }
+  ];
+
+  document.getElementById('compareOut').innerHTML = `
+    <table class="cmp-table">
+      <thead><tr><th>指標</th><th>方案 A</th><th>方案 B</th><th>差異</th></tr></thead>
+      <tbody>
+        ${rows.map(r => {
+          const diff = r.b - r.a;
+          const isZero = Math.abs(diff) < 0.001;
+          const better = r.lowerBetter ? diff < 0 : diff > 0;
+          const cls = isZero ? '' : (better ? 'delta-up' : 'delta-dn');
+          const sign = diff > 0 ? '+' : '';
+          const dStr = isZero ? '—' : (r.lbl==='真實攻速' ? sign + diff.toFixed(3) : (r.fmt === fmtShort ? sign + fmtShort(diff) : sign + diff.toFixed(1) + '%'));
+          return `<tr><td>${r.lbl}</td><td>${r.fmt(r.a)}</td><td>${r.fmt(r.b)}</td><td class="${cls}">${dStr}</td></tr>`;
+        }).join('')}
+      </tbody>
+    </table>`;
+}
+
+// ======================== EXPORT / IMPORT ========================
+function exportJSON(allSaves) {
+  const payload = allSaves
+    ? { type: 'eht_backup_all', exportedAt: new Date().toISOString(), current: state, saves: getSaves() }
+    : { type: 'eht_single', exportedAt: new Date().toISOString(), data: state };
+  const text = JSON.stringify(payload, null, 2);
+  document.getElementById('jsonBox').value = text;
+
+  if (allSaves) {
+    const blob = new Blob([text], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'eht-simulator-backup.json';
+    a.click();
+    showToast('已下載全部存檔備份檔！');
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => showToast('已複製目前配裝 JSON！')).catch(() => showToast('JSON 已產生於下方文字框'));
+  } else {
+    showToast('JSON 已產生於下方文字框');
+  }
+}
+
+function importJSON() {
+  const raw = document.getElementById('jsonBox').value.trim();
+  if (!raw) { showToast('請先貼上 JSON 內容'); return; }
+  try {
+    const parsed = JSON.parse(raw);
+    if (parsed.type === 'eht_backup_all') {
+      if (parsed.current) state = parsed.current;
+      if (Array.isArray(parsed.saves)) setSaves(parsed.saves);
+      renderAll();
+      showToast('已還原全部存檔與目前配裝！');
+    } else if (parsed.type === 'eht_single' && parsed.data) {
+      state = parsed.data;
+      renderAll();
+      showToast('已匯入配裝：' + (state.name || ''));
+    } else if (parsed.equip) {
+      state = parsed;
+      renderAll();
+      showToast('已匯入配裝！');
+    } else {
+      showToast('JSON 格式不符');
+    }
+  } catch (e) {
+    showToast('JSON 解析失敗，請確認格式完整');
+  }
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+// ======================== PWA REGISTRATION ========================
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const btn = document.getElementById('installPwaBtn');
+  btn.style.display = 'inline-flex';
+  btn.onclick = async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === 'accepted') showToast('已加入手機桌面！');
+    deferredPrompt = null;
+    btn.style.display = 'none';
+  };
+});
+
+function initPWA() {
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+  const statusEl = document.getElementById('pwaStatusText');
+  const infoBox = document.getElementById('pwaInfoBox');
+  let lines = [];
+  lines.push(isStandalone ? '✅ 目前以「獨立手機 App 模式」執行中' : '🌐 目前以瀏覽器模式執行（可透過選單加入主畫面變身全螢幕 App）');
+
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('./sw.js')
+      .then(() => {
+        statusEl.textContent = isStandalone ? '獨立 App 模式 • 離線就緒' : 'PWA 離線快取就緒';
+        infoBox.innerHTML = lines.concat('✅ 離線快取 Service Worker 已啟用（飛航模式也能開）').join('<br>');
+      })
+      .catch(() => {
+        infoBox.innerHTML = lines.concat('⚠️ Service Worker 註冊略過（請確認以 HTTPS 託管）').join('<br>');
+      });
+  } else {
+    infoBox.innerHTML = lines.concat('ℹ️ 部署到 Netlify / GitHub Pages / Cloudflare Pages（HTTPS）後即自動啟用離線快取與獨立安裝。').join('<br>');
+  }
+}
+
+// Boot
+renderAll();
+initPWA();
+</script>
+</body>
+</html>

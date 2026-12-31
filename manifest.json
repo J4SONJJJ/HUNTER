@@ -1,0 +1,32 @@
+{
+  "name": "獵魔村物語｜獵人配裝與面板模擬器",
+  "short_name": "獵魔模擬器",
+  "description": "《獵魔村物語》離線版獵人配裝模擬器：支援8部位裝備、超越固有屬性、符文槽、美德套裝、真0.25攻速驗算與方案對比。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#14100e",
+  "theme_color": "#14100e",
+  "lang": "zh-Hant-TW",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
