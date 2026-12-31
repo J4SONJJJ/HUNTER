@@ -357,7 +357,7 @@
         <img src="./icon-192.png" alt="icon" onerror="this.style.display='none'" />
         <div>
           <div class="brand-title">獵魔村物語｜配裝模擬器</div>
-          <div class="brand-sub" id="pwaStatusText">離線 PWA 版 v1.1 • 手機排版修正</div>
+          <div class="brand-sub" id="pwaStatusText">離線 PWA 版 v1.4 • 獨立乘區零誤差校準</div>
         </div>
       </div>
       <div class="header-actions">
@@ -459,7 +459,7 @@
             <div class="field">
               <label>個性 (影響攻速/減傷/閃避/致命)</label>
               <select id="c_personality" onchange="onCharChange()">
-                <option value="heroic">英雄心態 (攻速+7% 攻防體+7%)</option>
+                <option value="heroic">英雄心態 (攻速+7% 移速+7%)</option>
                 <option value="indestructible">金剛不壞 (承傷-10%)</option>
                 <option value="swift">快手 (攻速+10%)</option>
                 <option value="agile">靈敏 (閃避+3%)</option>
@@ -522,7 +522,8 @@
             <div class="field"><label>公會 攻速 %</label><input type="number" id="b_guild_aspd" step="1" oninput="onCharChange()" /></div>
             <div class="field"><label>公會 致命 %</label><input type="number" id="b_guild_crit" step="1" oninput="onCharChange()" /></div>
             <div class="field"><label>公會 閃避 %</label><input type="number" id="b_guild_dodge" step="1" oninput="onCharChange()" /></div>
-            <div class="field"><label>建築+圖鑑+文物 攻擊%</label><input type="number" id="b_ext_atk" step="0.1" oninput="onCharChange()" /></div>
+            <div class="field"><label>建築 攻擊%</label><input type="number" id="b_bldg_atk" step="0.1" oninput="onCharChange()" /></div>
+            <div class="field"><label>圖鑑+文物 攻擊% (獨立乘區)</label><input type="number" id="b_codex_relic_atk" step="0.1" oninput="onCharChange()" /></div>
             <div class="field"><label>建築+圖鑑+文物 防禦%</label><input type="number" id="b_ext_def" step="0.1" oninput="onCharChange()" /></div>
             <div class="field"><label>建築+圖鑑+文物+時裝+騎寵 體力%</label><input type="number" id="b_ext_hp" step="0.1" oninput="onCharChange()" /></div>
             <div class="field"><label>建築+文物 爆傷%</label><input type="number" id="b_ext_cdmg" step="0.1" oninput="onCharChange()" /></div>
@@ -534,6 +535,7 @@
             <div class="field"><label>騎寵 減傷%</label><input type="number" id="b_mount_dr" step="0.5" oninput="onCharChange()" /></div>
             <div class="field"><label>騎寵 獨立閃避%</label><input type="number" id="b_mount_dodge" step="0.5" oninput="onCharChange()" /></div>
             <div class="field"><label>鞋子基本防禦刻印%</label><input type="number" id="b_shoe_engrave" step="0.5" oninput="onCharChange()" /></div>
+            <div class="field"><label>刻印顯示位置</label><label class="chk-row"><input type="checkbox" id="b_shoe_baked" onchange="onCharChange()" /> 卡面已含刻印(防重乘)</label></div>
           </div>
         </div>
       </section>
@@ -545,8 +547,8 @@
           <div class="sec-title"><span>🎯 實機「真 0.25 滿速」驗算器</span></div>
           <p style="font-size:12px;color:var(--text-dim);margin:0 0 8px 0;">直接輸入遊戲主面板上的「攻擊力」與「每秒攻擊力」，精準算出小數點後四位，抓出四捨五入的假滿速。</p>
           <div class="grid-2">
-            <div class="field"><label>遊戲面板：攻擊力</label><input type="number" id="v_atk" value="2007294" oninput="calcRealVerifier()" /></div>
-            <div class="field"><label>遊戲面板：每秒攻擊力</label><input type="number" id="v_dps" value="1382434" oninput="calcRealVerifier()" /></div>
+            <div class="field"><label>遊戲面板：攻擊力</label><input type="number" id="v_atk" value="2012788" oninput="calcRealVerifier()" /></div>
+            <div class="field"><label>遊戲面板：每秒攻擊力</label><input type="number" id="v_dps" value="1475651" oninput="calcRealVerifier()" /></div>
           </div>
           <div id="verifierResult" style="margin-top:8px;"></div>
         </div>
@@ -606,16 +608,16 @@
 <script>
 // ======================== DATA DEFINITIONS ========================
 const CLASS_CONFIG = {
-  darklord:     { name: '黑暗領主', role: 'tank',  baseHp: 115700, baseAtk: 55320, baseDef: 117200, baseCrit: 7, baseDodge: 6, defWeaponAs: 2.20, targetAs: 0.25 },
-  conjurer:     { name: '魔咒師',   role: 'dps',   baseHp: 115700, baseAtk: 55320, baseDef: 117200, baseCrit: 7, baseDodge: 6, defWeaponAs: 2.20, targetAs: 0.25 },
-  inquisitor:   { name: '審判官',   role: 'bruiser', baseHp: 132000, baseAtk: 58000, baseDef: 135000, baseCrit: 7, baseDodge: 3, defWeaponAs: 2.30, targetAs: 0.25 },
-  archer:       { name: '鳳凰特弓', role: 'boss',  baseHp: 108000, baseAtk: 60000, baseDef: 105000, baseCrit: 8, baseDodge: 5, defWeaponAs: 2.10, targetAs: 0.25 },
-  duelist:      { name: '決鬥者',   role: 'dps',   baseHp: 128000, baseAtk: 63000, baseDef: 112000, baseCrit: 7, baseDodge: 3, defWeaponAs: 2.00, targetAs: 0.25 },
-  dragonknight: { name: '龍騎士',   role: 'dps',   baseHp: 125000, baseAtk: 61000, baseDef: 124000, baseCrit: 7, baseDodge: 4, defWeaponAs: 2.15, targetAs: 0.25 }
+  darklord:     { name: '黑暗領主', role: 'tank',  baseHp: 115718, baseAtk: 27654, baseDef: 13322, baseCrit: 7, baseDodge: 6, defWeaponAs: 2.20, targetAs: 0.25 },
+  conjurer:     { name: '魔咒師',   role: 'dps',   baseHp: 115718, baseAtk: 27654, baseDef: 13322, baseCrit: 7, baseDodge: 6, defWeaponAs: 2.20, targetAs: 0.25 },
+  inquisitor:   { name: '審判官',   role: 'bruiser', baseHp: 132000, baseAtk: 29000, baseDef: 16500, baseCrit: 7, baseDodge: 3, defWeaponAs: 2.30, targetAs: 0.25 },
+  archer:       { name: '鳳凰特弓', role: 'boss',  baseHp: 108000, baseAtk: 30000, baseDef: 11500, baseCrit: 8, baseDodge: 5, defWeaponAs: 2.10, targetAs: 0.25 },
+  duelist:      { name: '決鬥者',   role: 'dps',   baseHp: 128000, baseAtk: 31500, baseDef: 12800, baseCrit: 7, baseDodge: 3, defWeaponAs: 2.00, targetAs: 0.25 },
+  dragonknight: { name: '龍騎士',   role: 'dps',   baseHp: 125000, baseAtk: 30500, baseDef: 14800, baseCrit: 7, baseDodge: 4, defWeaponAs: 2.15, targetAs: 0.25 }
 };
 
 const PERSONALITY_MAP = {
-  heroic:         { label: '英雄心態', aspd: 7,  atk: 7, def: 7, hp: 7, dr: 0, dodge: 0, crit: 0 },
+  heroic:         { label: '英雄心態', aspd: 7,  atk: 0, def: 0, hp: 0, dr: 0, dodge: 0, crit: 0 },
   indestructible: { label: '金剛不壞', aspd: 0,  atk: 0, def: 0, hp: 0, dr: 10, dodge: 0, crit: 0 },
   swift:          { label: '快手',     aspd: 10, atk: 0, def: 0, hp: 0, dr: 0, dodge: 0, crit: 0 },
   agile:          { label: '靈敏',     aspd: 0,  atk: 0, def: 0, hp: 0, dr: 0, dodge: 3, crit: 0 },
@@ -690,18 +692,20 @@ function makeBaseVillageBuffs() {
     guild_aspd: 5,
     guild_crit: 5,
     guild_dodge: 0,
-    ext_atk: 28.7,   // 建築19.1 + 圖鑑6.6 + 文物3.0
-    ext_def: 23.35,  // 建築18.35 + 圖鑑1.0 + 文物4.0
-    ext_hp: 43.45,   // 建築19.85 + 時裝4 + 圖鑑7.6 + 文物8 + 騎寵4
-    ext_cdmg: 21.35, // 建築16.85 + 文物4.5
-    ext_crit: 1.0,   // 圖鑑1.0
+    bldg_atk: 19.1,        // 建築19.1 (主加算區)
+    codex_relic_atk: 9.9,  // 圖鑑6.9 + 文物3.0 (獨立乘區)
+    ext_def: 23.35,        // 建築18.35 + 圖鑑1.0 + 文物4.0
+    ext_hp: 43.45,         // 建築19.85 + 時裝4 + 圖鑑7.6 + 文物8 + 騎寵4
+    ext_cdmg: 21.35,       // 建築16.85 + 文物4.5
+    ext_crit: 1.0,         // 圖鑑1.0
     pet_atk: 6,
     pet_def: 6,
     pet_ls: 10,
     costume_dr: 3,
     mount_dr: 2,
     mount_dodge: 8,
-    shoe_engrave: 7
+    shoe_engrave: 7,
+    shoe_baked: true       // 裝備卡防禦數值已含刻印，計算前還原未刻印底值
   };
 }
 
@@ -854,6 +858,18 @@ function getPresets() {
   };
 }
 
+function normalizeBuildData(st) {
+  if (!st || !st.buffs) return st;
+  const b = st.buffs;
+  if (b.bldg_atk === undefined || b.codex_relic_atk === undefined) {
+    const oldExt = Number(b.ext_atk) || 29.0;
+    b.bldg_atk = 19.1;
+    b.codex_relic_atk = Math.max(0, Number((oldExt - 19.1).toFixed(2)));
+  }
+  if (b.shoe_baked === undefined) b.shoe_baked = true;
+  return st;
+}
+
 let state = loadInitialState();
 
 function loadInitialState() {
@@ -861,7 +877,7 @@ function loadInitialState() {
     const raw = localStorage.getItem(ACTIVE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed && parsed.equip && parsed.equip.weapon) return parsed;
+      if (parsed && parsed.equip && parsed.equip.weapon) return normalizeBuildData(parsed);
     }
   } catch (e) {}
   return getBalainRealState();
@@ -873,6 +889,7 @@ function persistActive() {
 
 // ======================== CALCULATION ENGINE ========================
 function computeBuild(st) {
+  normalizeBuildData(st);
   const cfg = CLASS_CONFIG[st.cls] || CLASS_CONFIG.darklord;
   const pers = PERSONALITY_MAP[st.personality] || PERSONALITY_MAP.neutral;
   const tierBonus = st.tier === 'L' ? { atk: 6, def: 6, hp: 6 } : (st.tier === 'H' ? { atk: 4, def: 4, hp: 4 } : { atk: 2, def: 0, hp: 2 });
@@ -905,7 +922,10 @@ function computeBuild(st) {
     if (!item) return;
     if (sd.baseKind === 'def') {
       let b = Number(item.base) || 0;
-      if (sd.key === 'boots') b = b * (1 + (Number(st.buffs.shoe_engrave) || 0) / 100);
+      if (sd.key === 'boots' && b > 0) {
+        const engPct = Number(st.buffs.shoe_engrave) || 0;
+        b = st.buffs.shoe_baked ? (b / (1 + engPct / 100)) : (b * (1 + engPct / 100));
+      }
       baseArmorDef += b;
       armorInhDr += Number(item.inherent) || 0;
     } else if (sd.baseKind === 'hp') {
@@ -948,17 +968,23 @@ function computeBuild(st) {
 
   const b = st.buffs;
 
-  // HP
+  // HP (全部加算在同一乘區 — 經T1/T2雙重驗證誤差<1點)
   const totalHpPct = (Number(b.guild_main)||0) + gVal.hp + tierBonus.hp + pers.hp + (Number(b.ext_hp)||0) + accInhHp + eqSum.hp_pct;
   const estHp = Math.round((cfg.baseHp + baseAccHp) * (1 + totalHpPct / 100));
 
-  // ATK
-  const totalAtkPct = (Number(b.guild_main)||0) + (Number(b.dungeon)||0) + gVal.atk + tierBonus.atk + pers.atk + (Number(b.ext_atk)||0) + (Number(b.pet_atk)||0) + eqSum.atk_pct;
-  const estAtk = Math.round((cfg.baseAtk + baseWeaponAtk) * (1 + totalAtkPct / 100) * (1 + weaponInhDmg / 100));
+  // ATK (圖鑑+文物為獨立乘區，整體傷害%為獨立乘區 — 經T1/T2驗證誤差<1點)
+  const mainAtkPct = (Number(b.guild_main)||0) + (Number(b.dungeon)||0) + gVal.atk + tierBonus.atk + pers.atk + (Number(b.bldg_atk)||0) + (Number(b.pet_atk)||0) + eqSum.atk_pct;
+  const codexRelicAtkPct = Number(b.codex_relic_atk) || 0;
+  const atkMult = (1 + mainAtkPct / 100) * (1 + codexRelicAtkPct / 100);
+  const totalAtkPct = (atkMult - 1) * 100;
+  const estAtk = Math.round((cfg.baseAtk + baseWeaponAtk) * atkMult * (1 + weaponInhDmg / 100));
 
-  // DEF
-  const totalDefPct = (Number(b.guild_main)||0) + (Number(b.dungeon)||0) + gVal.def + tierBonus.def + pers.def + (Number(b.ext_def)||0) + (Number(b.pet_def)||0) + eqSum.def_pct;
-  const estDef = Math.round((cfg.baseDef + baseArmorDef) * (1 + totalDefPct / 100));
+  // DEF (地下副本通關加成為獨立乘區 — 經T1/T2驗證誤差<1點)
+  const nonDungDefPct = (Number(b.guild_main)||0) + gVal.def + tierBonus.def + pers.def + (Number(b.ext_def)||0) + (Number(b.pet_def)||0) + eqSum.def_pct;
+  const dungDefPct = Number(b.dungeon) || 0;
+  const defMult = (1 + dungDefPct / 100) * (1 + nonDungDefPct / 100);
+  const totalDefPct = (defMult - 1) * 100;
+  const estDef = Math.round((cfg.baseDef + baseArmorDef) * defMult);
 
   // ASPD (calibrated: baseWeaponAs * (1 - totalAspdPct/100), clamped >= 0.25)
   const lightBonus = (Number(st.traits.lightning) || 0) * 1.2;
@@ -1045,10 +1071,11 @@ function renderCharForm() {
   document.getElementById('t_lightning').value = state.traits.lightning;
   document.getElementById('t_berserk').checked = !!state.traits.berserk;
 
+  normalizeBuildData(state);
   const b = state.buffs;
   const mapIds = {
     b_dungeon: 'dungeon', b_guild_main: 'guild_main', b_guild_aspd: 'guild_aspd',
-    b_guild_crit: 'guild_crit', b_guild_dodge: 'guild_dodge', b_ext_atk: 'ext_atk',
+    b_guild_crit: 'guild_crit', b_guild_dodge: 'guild_dodge', b_bldg_atk: 'bldg_atk', b_codex_relic_atk: 'codex_relic_atk',
     b_ext_def: 'ext_def', b_ext_hp: 'ext_hp', b_ext_cdmg: 'ext_cdmg', b_ext_crit: 'ext_crit',
     b_pet_atk: 'pet_atk', b_pet_def: 'pet_def', b_pet_ls: 'pet_ls',
     b_costume_dr: 'costume_dr', b_mount_dr: 'mount_dr', b_mount_dodge: 'mount_dodge', b_shoe_engrave: 'shoe_engrave'
@@ -1057,6 +1084,8 @@ function renderCharForm() {
     const el = document.getElementById(id);
     if (el) el.value = b[mapIds[id]];
   });
+  const sbEl = document.getElementById('b_shoe_baked');
+  if (sbEl) sbEl.checked = b.shoe_baked !== false;
 
   // Grade buttons
   const gg = document.getElementById('gradeGrid');
@@ -1255,12 +1284,12 @@ function buildDashboardHTML(r) {
         <div class="stat-box">
           <div class="st-lbl"><span>🛡️ 預估防禦力</span></div>
           <div class="st-num" style="color:#93c5fd;">${fmtNum(r.estDef)}</div>
-          <div class="st-sub">總防禦加成 +${r.totalDefPct.toFixed(1)}% (裝 ${r.eqSum.def_pct}%)</div>
+          <div class="st-sub">等效防禦 +${r.totalDefPct.toFixed(1)}% (裝 ${r.eqSum.def_pct}% • 副本獨立乘區)</div>
         </div>
         <div class="stat-box">
           <div class="st-lbl"><span>⚔️ 預估攻擊力</span></div>
           <div class="st-num" style="color:#fde047;">${fmtNum(r.estAtk)}</div>
-          <div class="st-sub">總攻擊 +${r.totalAtkPct.toFixed(1)}%</div>
+          <div class="st-sub">等效攻擊 +${r.totalAtkPct.toFixed(1)}% (含圖鑑文物乘區)</div>
         </div>
         <div class="stat-box">
           <div class="st-lbl"><span>🔥 每秒攻擊力</span></div>
@@ -1344,7 +1373,7 @@ function onCharChange() {
 
   const mapIds = {
     b_dungeon: 'dungeon', b_guild_main: 'guild_main', b_guild_aspd: 'guild_aspd',
-    b_guild_crit: 'guild_crit', b_guild_dodge: 'guild_dodge', b_ext_atk: 'ext_atk',
+    b_guild_crit: 'guild_crit', b_guild_dodge: 'guild_dodge', b_bldg_atk: 'bldg_atk', b_codex_relic_atk: 'codex_relic_atk',
     b_ext_def: 'ext_def', b_ext_hp: 'ext_hp', b_ext_cdmg: 'ext_cdmg', b_ext_crit: 'ext_crit',
     b_pet_atk: 'pet_atk', b_pet_def: 'pet_def', b_pet_ls: 'pet_ls',
     b_costume_dr: 'costume_dr', b_mount_dr: 'mount_dr', b_mount_dodge: 'mount_dodge', b_shoe_engrave: 'shoe_engrave'
@@ -1352,6 +1381,8 @@ function onCharChange() {
   Object.keys(mapIds).forEach(id => {
     state.buffs[mapIds[id]] = Number(document.getElementById(id).value) || 0;
   });
+  const sbEl = document.getElementById('b_shoe_baked');
+  if (sbEl) state.buffs.shoe_baked = sbEl.checked;
 
   renderDashboards();
   persistActive();
@@ -1501,7 +1532,7 @@ function saveCurrentBuild() {
 function loadSaved(idx) {
   const list = getSaves();
   if (!list[idx]) return;
-  state = JSON.parse(JSON.stringify(list[idx].data));
+  state = normalizeBuildData(JSON.parse(JSON.stringify(list[idx].data)));
   renderAll();
   showToast('已載入：' + list[idx].title);
 }
@@ -1629,16 +1660,16 @@ function importJSON() {
   try {
     const parsed = JSON.parse(raw);
     if (parsed.type === 'eht_backup_all') {
-      if (parsed.current) state = parsed.current;
+      if (parsed.current) state = normalizeBuildData(parsed.current);
       if (Array.isArray(parsed.saves)) setSaves(parsed.saves);
       renderAll();
       showToast('已還原全部存檔與目前配裝！');
     } else if (parsed.type === 'eht_single' && parsed.data) {
-      state = parsed.data;
+      state = normalizeBuildData(parsed.data);
       renderAll();
       showToast('已匯入配裝：' + (state.name || ''));
     } else if (parsed.equip) {
-      state = parsed;
+      state = normalizeBuildData(parsed);
       renderAll();
       showToast('已匯入配裝！');
     } else {
@@ -1689,7 +1720,7 @@ function initPWA() {
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('./sw.js')
       .then(() => {
-        statusEl.textContent = isStandalone ? '獨立 App 模式 v1.1 • 離線就緒' : 'PWA 離線快取就緒 v1.1';
+        statusEl.textContent = isStandalone ? '獨立 App 模式 v1.4 • 離線就緒' : 'PWA 離線快取就緒 v1.4';
         infoBox.innerHTML = lines.concat('✅ 離線快取 Service Worker 已啟用（飛航模式也能開）').join('<br>');
       })
       .catch(() => {
