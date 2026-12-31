@@ -42,38 +42,48 @@
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0; padding: 0;
+      width: 100%; max-width: 100%;
+      overflow-x: clip;
       background: var(--bg);
       color: var(--text);
       font-family: var(--font);
       font-size: 14px;
       line-height: 1.45;
       overscroll-behavior-y: none;
+      touch-action: manipulation;
     }
 
     body {
-      padding-top: env(safe-area-inset-top);
       padding-bottom: calc(74px + env(safe-area-inset-bottom));
+    }
+
+    /* Unified Sticky Top Shell (prevents overlap/gap between header & summary strip) */
+    .top-sticky {
+      position: sticky; top: 0; z-index: 40;
+      width: 100%; max-width: 100%;
+      background: #16110f;
     }
 
     /* Header */
     .app-header {
-      position: sticky; top: 0; z-index: 40;
       background: linear-gradient(180deg, #1e1714 0%, #16110f 100%);
       border-bottom: 1px solid var(--border);
-      padding: 10px 14px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      width: 100%;
     }
-    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
     .brand img { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border-gold); flex-shrink: 0; }
-    .brand-title { font-weight: 800; font-size: 15px; color: var(--gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .brand-sub { font-size: 11px; color: var(--text-dim); }
+    .brand > div { min-width: 0; }
+    .brand-title { font-weight: 800; font-size: 14px; color: var(--gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 11px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
     /* Pills / Badges */
     .badge {
       display: inline-flex; align-items: center; gap: 4px;
       font-size: 11px; font-weight: 700; padding: 2px 8px;
-      border-radius: 999px; border: 1px solid transparent; white-space: nowrap;
+      border-radius: 999px; border: 1px solid transparent; white-space: nowrap; flex-shrink: 0;
     }
     .badge-ok { color: var(--green); background: var(--green-bg); border-color: rgba(52,211,153,0.35); }
     .badge-warn { color: var(--amber); background: var(--amber-bg); border-color: rgba(251,191,36,0.35); }
@@ -81,41 +91,44 @@
     .badge-info { color: var(--cyan); background: var(--blue-bg); border-color: rgba(56,189,248,0.35); }
     .badge-purple { color: var(--purple); background: var(--purple-bg); border-color: rgba(192,132,252,0.35); }
 
-    /* Mobile Sticky Summary Strip */
+    /* Mobile Summary Strip (inside .top-sticky) */
     .mobile-summary {
-      position: sticky; top: 53px; z-index: 35;
-      background: #1b1512f2;
+      background: rgba(27, 21, 18, 0.96);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border-gold);
-      padding: 8px 12px;
+      padding: 7px 10px 6px;
+      width: 100%;
     }
     .ms-row {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px;
     }
     .ms-cell {
       background: var(--card); border: 1px solid var(--border); border-radius: 8px;
-      padding: 4px 6px; text-align: center;
+      padding: 4px 3px; text-align: center; min-width: 0;
     }
-    .ms-label { font-size: 10px; color: var(--text-dim); }
-    .ms-val { font-family: var(--mono); font-weight: 800; font-size: 12px; color: var(--text); }
+    .ms-label { font-size: 10px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ms-val { font-family: var(--mono); font-weight: 800; font-size: 11px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .ms-toggle {
-      margin-top: 6px; width: 100%; background: transparent; border: none;
+      margin-top: 5px; width: 100%; background: transparent; border: none;
       color: var(--gold); font-size: 11px; font-weight: 700; cursor: pointer; padding: 2px;
     }
-    .ms-extra { display: none; margin-top: 6px; }
-    .ms-extra.open { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .ms-extra { display: none; margin-top: 5px; }
+    .ms-extra.open { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
 
-    /* Main Layout */
+    /* Main Layout — CRITICAL FIX: minmax(0, 1fr) + .left-col { min-width: 0 } */
     .container {
-      max-width: 1280px; margin: 0 auto; padding: 12px;
-      display: grid; grid-template-columns: 1fr; gap: 14px;
+      width: 100%; max-width: 1280px; margin: 0 auto; padding: 10px;
+      display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px;
+    }
+    .left-col {
+      min-width: 0; max-width: 100%;
     }
     @media (min-width: 980px) {
       body { padding-bottom: 24px; }
       .mobile-summary { display: none; }
       .bottom-nav { display: none !important; }
-      .container { grid-template-columns: minmax(0, 1fr) 390px; align-items: start; }
-      .desktop-sidebar { position: sticky; top: 66px; max-height: calc(100vh - 80px); overflow-y: auto; }
+      .container { padding: 12px; grid-template-columns: minmax(0, 1fr) 390px; align-items: start; gap: 14px; }
+      .desktop-sidebar { position: sticky; top: 68px; max-height: calc(100vh - 82px); overflow-y: auto; min-width: 0; }
     }
     @media (max-width: 979px) {
       .desktop-sidebar { display: none; }
@@ -138,15 +151,17 @@
     /* Bottom Nav for Mobile */
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
-      background: #181210f8; backdrop-filter: blur(10px);
+      width: 100%;
+      background: rgba(24, 18, 16, 0.98); backdrop-filter: blur(10px);
       border-top: 1px solid var(--border);
       padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px;
     }
     .bnav-btn {
       background: transparent; border: 1px solid transparent; border-radius: 10px;
       color: var(--text-dim); padding: 6px 2px; font-size: 11px; font-weight: 700;
       display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer;
+      min-width: 0;
     }
     .bnav-btn .ico { font-size: 16px; line-height: 1; }
     .bnav-btn.active {
@@ -156,21 +171,23 @@
     /* Cards & Sections */
     .card {
       background: var(--card); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 12px; margin-bottom: 12px;
+      border-radius: var(--radius); padding: 11px; margin-bottom: 11px;
+      min-width: 0; max-width: 100%; overflow: hidden;
     }
     .card-gold { border-color: var(--border-gold); background: linear-gradient(180deg, #281f1a, #1e1714); }
     .sec-title {
       font-size: 14px; font-weight: 800; color: var(--gold);
-      margin: 0 0 10px 0; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin: 0 0 9px 0; display: flex; align-items: center; justify-content: space-between;
+      gap: 6px; flex-wrap: wrap;
     }
     .sec-sub { font-size: 11px; color: var(--text-dim); font-weight: 400; }
 
     /* Buttons */
     .btn {
       background: var(--card2); color: var(--text); border: 1px solid var(--border);
-      border-radius: 8px; padding: 7px 11px; font-size: 12px; font-weight: 700;
-      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-      transition: transform 0.08s ease, border-color 0.15s;
+      border-radius: 8px; padding: 7px 10px; font-size: 12px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      transition: transform 0.08s ease, border-color 0.15s; max-width: 100%;
     }
     .btn:active { transform: scale(0.97); }
     .btn-gold {
@@ -186,39 +203,46 @@
     .btn-red {
       background: rgba(239, 68, 68, 0.18); border-color: #ef4444; color: #fecaca;
     }
-    .btn-sm { padding: 4px 8px; font-size: 11px; }
+    .btn-sm { padding: 5px 8px; font-size: 11px; }
     .btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
 
     /* Form Controls */
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-    @media (max-width: 520px) { .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    @media (max-width: 560px) {
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .eq-base-grid.is-weapon .field:first-child { grid-column: span 2; }
+    }
 
-    .field { display: flex; flex-direction: column; gap: 4px; }
-    .field label { font-size: 11px; color: var(--text-dim); font-weight: 600; }
+    .field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .field label { font-size: 11px; color: var(--text-dim); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     input[type="text"], input[type="number"], select, textarea {
-      width: 100%; background: #16110e; color: var(--text);
+      width: 100%; min-width: 0; max-width: 100%;
+      background: #16110e; color: var(--text);
       border: 1px solid #4d3b29; border-radius: 8px;
-      padding: 7px 9px; font-size: 13px; font-family: var(--font);
+      padding: 7px 8px; font-size: 13px; font-family: var(--font);
       outline: none;
     }
+    select { text-overflow: ellipsis; }
     input[type="number"] { font-family: var(--mono); }
     input:focus, select:focus, textarea:focus { border-color: var(--gold); }
     .chk-row {
       display: flex; align-items: center; gap: 7px; font-size: 12px; cursor: pointer;
-      padding: 5px 8px; background: #18120f; border: 1px solid #443424; border-radius: 8px;
+      padding: 6px 8px; background: #18120f; border: 1px solid #443424; border-radius: 8px;
+      min-width: 0;
     }
-    .chk-row input { width: 16px; height: 16px; accent-color: var(--gold); }
+    .chk-row input { width: 16px; height: 16px; accent-color: var(--gold); flex-shrink: 0; }
 
     /* Stat Grade Color Buttons */
     .grade-row {
-      display: grid; grid-template-columns: 76px repeat(4, 1fr); gap: 5px; align-items: center;
+      display: grid; grid-template-columns: minmax(58px, 68px) repeat(4, minmax(0, 1fr)); gap: 4px; align-items: center;
       margin-bottom: 6px;
     }
-    .grade-name { font-size: 12px; font-weight: 700; color: var(--text); }
+    .grade-name { font-size: 12px; font-weight: 700; color: var(--text); white-space: nowrap; }
     .gbtn {
-      padding: 5px 2px; border-radius: 7px; font-size: 11px; font-weight: 800;
-      border: 1px solid #3f3124; background: #17120f; color: #8c7f72; cursor: pointer; text-align: center;
+      padding: 5px 2px; border-radius: 7px; font-size: 10.5px; font-weight: 800;
+      border: 1px solid #3f3124; background: #17120f; color: #8c7f72; cursor: pointer;
+      text-align: center; min-width: 0; white-space: nowrap;
     }
     .gbtn.sel-0 { background: #3f3f46; border-color: #d4d4d8; color: #fff; }
     .gbtn.sel-1 { background: #1d4ed8; border-color: #93c5fd; color: #fff; }
@@ -228,33 +252,46 @@
     /* Equipment Slot Card */
     .eq-card {
       background: #1d1613; border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px; margin-bottom: 10px;
+      padding: 9px; margin-bottom: 10px; min-width: 0; max-width: 100%;
     }
     .eq-head {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
       margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px dashed #433324;
     }
-    .eq-slot-title { font-weight: 800; color: var(--gold); font-size: 13px; display: flex; align-items: center; gap: 6px; }
+    .eq-slot-title {
+      font-weight: 800; color: var(--gold); font-size: 13px;
+      display: flex; align-items: center; gap: 6px; flex: 1 1 160px; min-width: 0;
+    }
+    .eq-name-input {
+      flex: 1 1 auto; min-width: 0; width: 100%; padding: 4px 7px !important; font-size: 12px !important;
+    }
+    .eq-virtue-select {
+      flex: 1 1 130px; min-width: 0; padding: 4px 6px !important; font-size: 11px !important;
+    }
     .affix-row {
-      display: grid; grid-template-columns: minmax(0, 1fr) 74px; gap: 6px; margin-bottom: 5px;
+      display: grid; grid-template-columns: minmax(0, 1fr) 72px; gap: 5px; margin-bottom: 5px;
+      min-width: 0;
     }
     .rune-box {
-      margin-top: 6px; padding: 7px; border-radius: 8px;
+      margin-top: 6px; padding: 7px; border-radius: 8px; min-width: 0;
       background: rgba(168, 85, 247, 0.08); border: 1px dashed rgba(192, 132, 252, 0.45);
     }
     .rune-box.empty {
       background: rgba(245, 158, 11, 0.08); border-color: rgba(251, 191, 36, 0.55);
     }
-    .rune-title { font-size: 11px; font-weight: 700; margin-bottom: 5px; display: flex; justify-content: space-between; }
+    .rune-title {
+      font-size: 11px; font-weight: 700; margin-bottom: 5px;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
+    }
 
     /* Stat Dashboard */
     .stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-bottom: 10px; }
     .stat-box {
-      background: #17120f; border: 1px solid #453526; border-radius: 9px; padding: 8px 9px;
+      background: #17120f; border: 1px solid #453526; border-radius: 9px; padding: 8px 9px; min-width: 0;
     }
     .stat-box.wide { grid-column: span 2; }
-    .st-lbl { font-size: 11px; color: var(--text-dim); display: flex; justify-content: space-between; align-items: center; }
-    .st-num { font-family: var(--mono); font-size: 16px; font-weight: 800; color: var(--text); margin-top: 2px; }
+    .st-lbl { font-size: 11px; color: var(--text-dim); display: flex; justify-content: space-between; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .st-num { font-family: var(--mono); font-size: 15px; font-weight: 800; color: var(--text); margin-top: 2px; word-break: break-all; }
     .st-sub { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
     .bar-bg { width: 100%; height: 6px; background: #2d231c; border-radius: 99px; overflow: hidden; margin-top: 5px; }
     .bar-fill { height: 100%; border-radius: 99px; transition: width 0.2s; }
@@ -262,7 +299,7 @@
     /* Diagnostics */
     .diag-item {
       padding: 8px 10px; border-radius: 8px; font-size: 12px; margin-bottom: 6px;
-      border-left: 3px solid transparent;
+      border-left: 3px solid transparent; word-break: break-word;
     }
     .diag-err { background: var(--red-bg); border-left-color: var(--red); color: #fecaca; }
     .diag-warn { background: var(--amber-bg); border-left-color: var(--amber); color: #fef3c7; }
@@ -278,9 +315,10 @@
     .v-pill.active { border-color: var(--gold); background: rgba(240, 201, 101, 0.14); color: var(--gold); }
 
     /* Compare Table */
-    .cmp-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .cmp-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .cmp-table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 280px; }
     .cmp-table th, .cmp-table td {
-      padding: 7px 6px; border-bottom: 1px solid #3d2e20; text-align: right;
+      padding: 7px 5px; border-bottom: 1px solid #3d2e20; text-align: right; white-space: nowrap;
     }
     .cmp-table th:first-child, .cmp-table td:first-child { text-align: left; color: var(--text-dim); }
     .cmp-table td { font-family: var(--mono); font-weight: 700; }
@@ -288,7 +326,7 @@
     .delta-dn { color: var(--red); }
 
     /* Tab Panels */
-    .panel { display: none; }
+    .panel { display: none; min-width: 0; }
     .panel.active { display: block; }
 
     /* Toast */
@@ -297,47 +335,53 @@
       background: #2f241c; border: 1px solid var(--gold); color: var(--gold);
       padding: 8px 16px; border-radius: 999px; font-size: 12px; font-weight: 700;
       box-shadow: 0 8px 24px rgba(0,0,0,0.6); z-index: 100; opacity: 0; pointer-events: none;
-      transition: opacity 0.2s;
+      transition: opacity 0.2s; max-width: calc(100% - 24px); text-align: center;
     }
     .toast.show { opacity: 1; }
 
     .divider { height: 1px; background: #3f3023; margin: 10px 0; }
-    .preset-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+    .preset-scroll {
+      display: flex; gap: 6px; width: 100%; max-width: 100%;
+      overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+    }
     .preset-scroll .btn { white-space: nowrap; flex-shrink: 0; }
   </style>
 </head>
 <body>
 
-  <!-- Header -->
-  <header class="app-header">
-    <div class="brand">
-      <img src="./icon-192.png" alt="icon" onerror="this.style.display='none'" />
-      <div>
-        <div class="brand-title">獵魔村物語｜配裝模擬器</div>
-        <div class="brand-sub" id="pwaStatusText">離線 PWA 版 • 實機公式校準</div>
+  <!-- Unified Sticky Top Shell -->
+  <div class="top-sticky">
+    <header class="app-header">
+      <div class="brand">
+        <img src="./icon-192.png" alt="icon" onerror="this.style.display='none'" />
+        <div>
+          <div class="brand-title">獵魔村物語｜配裝模擬器</div>
+          <div class="brand-sub" id="pwaStatusText">離線 PWA 版 v1.1 • 手機排版修正</div>
+        </div>
       </div>
-    </div>
-    <div class="header-actions">
-      <button class="btn btn-gold btn-sm" id="installPwaBtn" style="display:none;">📲 安裝App</button>
-      <button class="btn btn-sm" onclick="quickSavePrompt()">💾 存檔</button>
-    </div>
-  </header>
+      <div class="header-actions">
+        <button class="btn btn-gold btn-sm" id="installPwaBtn" style="display:none;">📲 安裝App</button>
+        <button class="btn btn-sm" onclick="quickSavePrompt()">💾 存檔</button>
+      </div>
+    </header>
 
-  <!-- Mobile Sticky Summary -->
-  <div class="mobile-summary" id="mobileSummary">
-    <div class="ms-row">
-      <div class="ms-cell"><div class="ms-label">真實攻速</div><div class="ms-val" id="ms-aspd">-</div></div>
-      <div class="ms-cell"><div class="ms-label">體力</div><div class="ms-val" id="ms-hp">-</div></div>
-      <div class="ms-cell"><div class="ms-label">防禦力</div><div class="ms-val" id="ms-def">-</div></div>
-      <div class="ms-cell"><div class="ms-label">閃避(裝)</div><div class="ms-val" id="ms-dodge">-</div></div>
+    <!-- Mobile Summary -->
+    <div class="mobile-summary" id="mobileSummary">
+      <div class="ms-row">
+        <div class="ms-cell"><div class="ms-label">真實攻速</div><div class="ms-val" id="ms-aspd">-</div></div>
+        <div class="ms-cell"><div class="ms-label">體力</div><div class="ms-val" id="ms-hp">-</div></div>
+        <div class="ms-cell"><div class="ms-label">防禦力</div><div class="ms-val" id="ms-def">-</div></div>
+        <div class="ms-cell"><div class="ms-label">閃避(裝)</div><div class="ms-val" id="ms-dodge">-</div></div>
+      </div>
+      <div class="ms-extra" id="msExtra">
+        <div class="ms-cell"><div class="ms-label">攻擊力</div><div class="ms-val" id="ms-atk">-</div></div>
+        <div class="ms-cell"><div class="ms-label">每秒攻擊</div><div class="ms-val" id="ms-dps">-</div></div>
+        <div class="ms-cell"><div class="ms-label">減傷25%</div><div class="ms-val" id="ms-dr25">-</div></div>
+        <div class="ms-cell"><div class="ms-label">致命 / 吸血</div><div class="ms-val" id="ms-cls">-</div></div>
+      </div>
+      <button class="ms-toggle" id="msToggleBtn" onclick="toggleMobileExtra()">▼ 展開更多即時面板</button>
     </div>
-    <div class="ms-extra" id="msExtra">
-      <div class="ms-cell"><div class="ms-label">攻擊力</div><div class="ms-val" id="ms-atk">-</div></div>
-      <div class="ms-cell"><div class="ms-label">每秒攻擊</div><div class="ms-val" id="ms-dps">-</div></div>
-      <div class="ms-cell"><div class="ms-label">減傷25%機率</div><div class="ms-val" id="ms-dr25">-</div></div>
-      <div class="ms-cell"><div class="ms-label">致命 / 吸血</div><div class="ms-val" id="ms-cls">-</div></div>
-    </div>
-    <button class="ms-toggle" id="msToggleBtn" onclick="toggleMobileExtra()">▼ 展開更多即時面板</button>
   </div>
 
   <!-- Main Content -->
@@ -1055,13 +1099,13 @@ function renderEquipList() {
       <div class="eq-card">
         <div class="eq-head">
           <div class="eq-slot-title">
-            <span>${sd.name}</span>
-            <input type="text" value="${escapeHtml(item.name || '')}" style="width:140px;padding:3px 7px;font-size:12px;" onchange="updateEqField('${sd.key}','name',this.value)" />
+            <span style="flex-shrink:0;">${sd.name}</span>
+            <input class="eq-name-input" type="text" value="${escapeHtml(item.name || '')}" onchange="updateEqField('${sd.key}','name',this.value)" />
           </div>
-          <select style="width:138px;padding:4px 6px;font-size:11px;" onchange="updateEqField('${sd.key}','virtue',this.value)">${virtueOpts}</select>
+          <select class="eq-virtue-select" onchange="updateEqField('${sd.key}','virtue',this.value)">${virtueOpts}</select>
         </div>
 
-        <div class="${sd.key==='weapon'?'grid-3':'grid-2'}" style="margin-bottom:7px;">
+        <div class="${sd.key==='weapon'?'grid-3 eq-base-grid is-weapon':'grid-2 eq-base-grid'}" style="margin-bottom:7px;">
           <div class="field">
             <label>${sd.baseLabel}</label>
             <input type="number" value="${item.base}" oninput="updateEqField('${sd.key}','base',this.value)" />
@@ -1541,7 +1585,7 @@ function renderCompare() {
   ];
 
   document.getElementById('compareOut').innerHTML = `
-    <table class="cmp-table">
+    <div class="cmp-scroll"><table class="cmp-table">
       <thead><tr><th>指標</th><th>方案 A</th><th>方案 B</th><th>差異</th></tr></thead>
       <tbody>
         ${rows.map(r => {
@@ -1554,7 +1598,7 @@ function renderCompare() {
           return `<tr><td>${r.lbl}</td><td>${r.fmt(r.a)}</td><td>${r.fmt(r.b)}</td><td class="${cls}">${dStr}</td></tr>`;
         }).join('')}
       </tbody>
-    </table>`;
+    </table></div>`;
 }
 
 // ======================== EXPORT / IMPORT ========================
@@ -1645,7 +1689,7 @@ function initPWA() {
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('./sw.js')
       .then(() => {
-        statusEl.textContent = isStandalone ? '獨立 App 模式 • 離線就緒' : 'PWA 離線快取就緒';
+        statusEl.textContent = isStandalone ? '獨立 App 模式 v1.1 • 離線就緒' : 'PWA 離線快取就緒 v1.1';
         infoBox.innerHTML = lines.concat('✅ 離線快取 Service Worker 已啟用（飛航模式也能開）').join('<br>');
       })
       .catch(() => {
